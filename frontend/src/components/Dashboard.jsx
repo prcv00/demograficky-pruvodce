@@ -7,15 +7,15 @@ const Section = ({ title, note, children }) => (
   <section className="space-y-3">
     <div>
       <h3 className="text-lg font-semibold">{title}</h3>
-      {note && <p className="text-sm text-stone-500">{note}</p>}
+      {note && <p className="text-sm text-muted">{note}</p>}
     </div>
     {children}
   </section>
 )
 
 const Panel = ({ title, children }) => (
-  <div className="rounded-xl bg-white p-4 shadow-sm">
-    <h4 className="mb-2 text-sm font-medium text-stone-600">{title}</h4>
+  <div className="rounded-xl bg-surface p-4 shadow-sm">
+    <h4 className="mb-2 text-sm font-medium text-muted">{title}</h4>
     {children}
   </div>
 )
@@ -25,7 +25,7 @@ export default function Dashboard({ municipality: m }) {
   return (
     <div className="space-y-8">
       <h2 className="text-2xl font-semibold">
-        {m.name} <span className="text-base font-normal text-stone-500">· okres {m.district} · {m.regionName}</span>
+        {m.name} <span className="text-base font-normal text-muted">· okres {m.district} · {m.regionName}</span>
       </h2>
 
       <Section title="Co z dat vyplývá">
@@ -43,12 +43,12 @@ export default function Dashboard({ municipality: m }) {
           <Panel title="Počet obyvatel k 31. 12."><TrendChart data={m.trend} dataKey="population" label="Obyvatel" type="line" /></Panel>
           <Panel title="Narozené děti za rok"><TrendChart data={m.trend} dataKey="births" label="Narozených" type="bar" /></Panel>
         </div>
-        <p className="text-xs text-stone-400">Zdroj: ČSÚ, Databáze MOS</p>
+        <p className="text-xs text-faint">Zdroj: ČSÚ, Databáze MOS</p>
       </Section>
 
       <Section title="Věková pyramida" note="Stav při Sčítání 2021 (obyvatelé s obvyklým pobytem).">
         <Panel title="Počet obyvatel podle věku a pohlaví"><AgePyramid pyramid={m.pyramid} /></Panel>
-        <p className="text-xs text-stone-400">Zdroj: ČSÚ, Sčítání 2021</p>
+        <p className="text-xs text-faint">Zdroj: ČSÚ, Sčítání 2021</p>
       </Section>
 
       <Section title="Kde hledat víc">

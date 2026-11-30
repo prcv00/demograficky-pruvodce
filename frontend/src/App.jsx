@@ -43,19 +43,19 @@ export default function App() {
         </nav>
         {page === 'dashboard' && (
           <>
-            <p className="max-w-2xl text-stone-600">
+            <p className="max-w-2xl text-muted">
               Několik podstatných čísel o obyvatelích vaší obce, srovnání s krajem a s Českem a co z nich může plynout pro plánování.
             </p>
             <MunicipalitySearch onSelect={loadMunicipality} />
             <div className="flex flex-wrap gap-2 text-sm">
-              <span className="self-center text-stone-500">Ukázkové obce:</span>
+              <span className="self-center text-muted">Ukázkové obce:</span>
               {SHOWCASE.map((s) => (
-                <button key={s.code} onClick={() => loadMunicipality(s.code)} className="rounded-full border border-stone-300 bg-white px-3 py-1 hover:bg-stone-100">
-                  {s.name} <span className="text-stone-500">· {s.note}</span>
+                <button key={s.code} onClick={() => loadMunicipality(s.code)} className="rounded-full border border-line bg-surface px-3 py-1 hover:bg-hover">
+                  {s.name} <span className="text-muted">· {s.note}</span>
                 </button>
               ))}
             </div>
-            {error && <p className="text-red-700">{error}</p>}
+            {error && <p className="text-error">{error}</p>}
           </>
         )}
       </header>

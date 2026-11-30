@@ -29,7 +29,7 @@ export default function SourcesPage() {
       <ul className="list-disc space-y-1 pl-5">
         {DATA.map(([label, url]) => <li key={url}><a href={url} className="text-accent underline">{label}</a></li>)}
       </ul>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-muted">
         Hodnoty za kraj a ČR jsou spočítané ze stejných dat a za stejný rok jako hodnoty obce. Údaje ze Sčítání 2021 se týkají
         obyvatel s obvyklým pobytem, ostatní údaje obyvatel s trvalým pobytem k 31. 12. Věk po jednotlivých letech (děti 3–5
         a 6–14 let) ČSÚ zveřejňuje jen za obce s 1 000 a více obyvateli.
