@@ -40,10 +40,13 @@ export default function Dashboard({ municipality: m }) {
 
       <Section title="Vývoj posledních let" note={`Skutečné údaje ${firstYear}–${m.year}, ne předpověď. Předpovědi pro jednotlivé obce jsou málo spolehlivé.`}>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Panel title="Počet obyvatel k 31. 12."><TrendChart data={m.trend} dataKey="population" label="Obyvatel" type="line" /></Panel>
+          <Panel title="Počet obyvatel k 31. 12."><TrendChart data={m.trend} dataKey="population" label="Obyvatel" type="line" breakYear={2021} /></Panel>
           <Panel title="Narozené děti za rok"><TrendChart data={m.trend} dataKey="births" label="Narozených" type="bar" /></Panel>
         </div>
-        <p className="text-xs text-faint">Zdroj: ČSÚ, Databáze MOS</p>
+        <p className="text-xs text-faint">
+          Zdroj: ČSÚ, Databáze MOS. Od roku 2021 ČSÚ počítá počet obyvatel podle výsledků Sčítání 2021 a starší roky zpětně
+          nepřepočítává, proto je v řadě v roce 2021 zlom.
+        </p>
       </Section>
 
       <Section title="Věková pyramida" note="Stav při Sčítání 2021 (obyvatelé s obvyklým pobytem).">

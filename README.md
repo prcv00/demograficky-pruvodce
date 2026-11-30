@@ -50,6 +50,12 @@ V nastavení repozitáře (Settings → Pages) musí být zdroj „Deploy from a
 Kraj a ČR se počítají součtem obcí ze stejných dat a roku (u Sčítání se berou řádky za kraj a ČR).
 ČSÚ za obce každoročně nezveřejňuje věk po jednotlivých letech ani skupinu 80+, proto jsou tyto údaje ze Sčítání 2021.
 
+**Zlom v řadě počtu obyvatel v roce 2021.** Podle [metodiky ČSÚ](https://csu.gov.cz/pocet_obyvatel_m) je bilance
+obyvatel od roku 2021 založena na výsledcích Sčítání 2021 (roky 2011–2020 na Sčítání 2011) a ČSÚ starší údaje zpětně
+nereviduje. Řada MOS před rokem 2021 proto není s pozdějšími roky plně srovnatelná (u obcí, krajů i ČR; za ČR činí
+skok zhruba −200 tisíc obyvatel). Web změnu za 10 let ponechává, ale u ukazatele i u změny počtu dětí 2019–2025 uvádí
+poznámku a v grafu počtu obyvatel vyznačuje zlom v roce 2021.
+
 ## Struktura
 
 | Soubor | Účel |

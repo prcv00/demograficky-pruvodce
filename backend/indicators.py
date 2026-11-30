@@ -6,9 +6,13 @@ jen vývoj posledních let.
 """
 import pandas as pd
 
+from czech import bornSentence, changeSentence, children, plural
+
 CENSUS_YEAR = 2021
 MOS_SOURCE = "ČSÚ, Databáze MOS"
 CENSUS_SOURCE = "ČSÚ, Sčítání 2021"
+# ČSÚ od roku 2021 počítá počet obyvatel od výsledků Sčítání 2021 a starší roky zpětně nepřepočítává (zlom v řadě).
+CENSUS_BREAK_NOTE = "Změna zahrnuje i přepočet počtu obyvatel podle Sčítání 2021 (zlom v řadě v roce 2021)."
 
 
 def percentChange(old, new):
@@ -85,7 +89,8 @@ def kindergartenText(obec: dict) -> str | None:
         return None
     if not obec["kindergartens"]:
         return f"V obci nebyla v roce {obec['kindergartenYear']} mateřská škola."
-    return f"Do mateřské školy v obci chodilo v roce {obec['kindergartenYear']} {count(obec['kindergartenChildren'])} dětí."
+    n = obec["kindergartenChildren"]
+    return f"Do mateřské školy v obci chodil{plural(n, 'o', 'y', 'o')} v roce {obec['kindergartenYear']} {children(n)}."
 
 
 def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
@@ -101,11 +106,12 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
             "id": "population", "title": "Počet obyvatel", "value": obec["population"], "unit": "",
             "comparisons": [compare(f"Změna {y - 10}–{y}", "populationChange10y", "%", True)],
             "meaning": "Ukazuje, jestli obec roste, nebo ubývá – od toho se odvíjí potřeba škol, služeb i bydlení.",
+            "note": CENSUS_BREAK_NOTE,
             "source": f"{MOS_SOURCE}, stav k 31. 12. {y}",
         },
         {
             "id": "births", "title": f"Narození {y - 2}–{y}", "value": obec["birthsLast3"], "unit": "",
-            "detail": f"V letech {y - 5}–{y - 3} se narodilo {count(obec['birthsPrevious3'])} dětí.",
+            "detail": None if obec["birthsPrevious3"] is None else f"V letech {y - 5}–{y - 3} {bornSentence(obec['birthsPrevious3'])}.",
             "comparisons": [compare("Změna proti předchozím 3 letům", "birthsChange", "%", True)],
             "meaning": "Děti narozené v obci za poslední tři roky budou za pár let potřebovat místo ve školce a ve škole.",
             "source": f"{MOS_SOURCE}, {y - 5}–{y}",
@@ -121,6 +127,7 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
             "comparisons": [compare("Podíl dětí 3–14 let (2021)", "schoolAgeShare", "%"),
                             compare(f"Změna počtu dětí 0–14 let, 2019–{y}", "children0to14Change", "%", True)],
             "meaning": "Děti ve věku 3–5 let chodí do mateřské školy, děti ve věku 6–14 let do základní školy.",
+            "note": f"Změna počtu dětí 2019–{y} zahrnuje i přepočet podle Sčítání 2021 (zlom v řadě v roce 2021).",
             "source": f"{CENSUS_SOURCE} (počty dětí); {MOS_SOURCE} (změna 2019–{y}, mateřské školy {obec['kindergartenYear']})",
         },
         {
@@ -136,7 +143,8 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
             "source": f"{MOS_SOURCE}, stav k 31. 12. {y}",
         },
         {
-            "id": "migration", "title": f"Saldo stěhování {y - 4}–{y}", "value": obec["netMigration"], "unit": "osob",
+            "id": "migration", "title": f"Saldo stěhování {y - 4}–{y}", "value": obec["netMigration"],
+            "unit": plural(abs(obec["netMigration"] or 0), "osoba", "osoby", "osob"),
             "comparisons": [compare("Ročně na 1 000 obyvatel", "netMigrationRate", "‰", True)],
             "meaning": "Kladné číslo znamená, že se do obce víc lidí přistěhovalo, než se z ní odstěhovalo.",
             "source": f"{MOS_SOURCE}, {y - 4}–{y}",
@@ -144,7 +152,9 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
         {
             "id": "dwellings", "title": f"Dokončené byty {obec['dwellingsYear'] - 4}–{obec['dwellingsYear']}",
             "value": obec["dwellings5y"], "unit": "",
-            "detail": f"Počet obyvatel se za stejné období změnil o {count(obec['populationGrowth5y'])}.",
+            "detail": None if obec["populationGrowth5y"] is None
+            else changeSentence("Počet obyvatel za stejné období", obec["populationGrowth5y"]) + ".",
+            "note": "Zahrnuje i byty v nástavbách a přestavbách, nejde přímo o zastavěnou plochu.",
             "comparisons": [compare("Bytů na 1 000 obyvatel", "dwellingsRate", "")],
             "meaning": "Srovnání nové výstavby s růstem obyvatel; podobně cíl udržitelného rozvoje 11.3.1 porovnává růst zastavěné plochy s růstem obyvatel.",
             "source": f"{MOS_SOURCE}, {obec['dwellingsYear'] - 4}–{obec['dwellingsYear']}",

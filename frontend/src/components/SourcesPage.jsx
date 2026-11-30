@@ -11,6 +11,7 @@ const REFERENCES = [
 const DATA = [
   ['Databáze MOS – otevřená data (počet obyvatel, narození, stěhování, věk 0–14 a 65+, dokončené byty, mateřské školy; 2015–2025)', 'https://csu.gov.cz/produkty/databaze-mos-otevrena-data'],
   ['Výsledky Sčítání 2021 – otevřená data (věk obyvatel, stav k 26. 3. 2021)', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
+  ['Počet obyvatel – metodika (zlom v řadě po Sčítání 2021)', 'https://csu.gov.cz/pocet_obyvatel_m'],
 ]
 
 export default function SourcesPage() {
@@ -33,7 +34,7 @@ export default function SourcesPage() {
       <p className="text-sm text-muted">
         Hodnoty za kraj a ČR jsou spočítané ze stejných dat a za stejný rok jako hodnoty obce. Údaje ze Sčítání 2021 se týkají
         obyvatel s obvyklým pobytem, ostatní údaje obyvatel s trvalým pobytem k 31. 12. Věk po jednotlivých letech (děti 3–5
-        a 6–14 let) ČSÚ zveřejňuje jen za obce s 1 000 a více obyvateli.
+        a 6–14 let) ČSÚ zveřejňuje jen za obce s 1 000 a více obyvateli. Od roku 2021 ČSÚ počítá počet obyvatel podle výsledků Sčítání 2021 a starší roky zpětně nepřepočítává, proto je v řadě počtu obyvatel v roce 2021 zlom.
       </p>
     </section>
   )

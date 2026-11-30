@@ -58,5 +58,5 @@ def getMunicipality(code: str):
         "cards": buildCards(obec, kraj, cr),
         "trend": buildTrend(yearly),
         "pyramid": buildPyramid(query("SELECT * FROM census_age WHERE territory_code = ?", (code,))),
-        "advice": evaluateRules(obec, kraj),
+        "advice": evaluateRules(obec, kraj, cr),
     }

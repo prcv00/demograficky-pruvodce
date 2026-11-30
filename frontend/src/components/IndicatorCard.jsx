@@ -24,6 +24,7 @@ export default function IndicatorCard({ card }) {
       ))}
 
       <p className="mt-3 text-sm text-ink-soft">{card.meaning}</p>
+      {card.note && <p className="mt-2 text-xs text-muted">Pozn.: {card.note}</p>}
       <p className="mt-auto pt-3 text-xs text-faint">Zdroj: {card.source}</p>
     </article>
   )

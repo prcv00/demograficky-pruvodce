@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import data_updater
+from czech import bornSentence, changeSentence, children, plural
 from expertRules import evaluateRules
 from indicators import buildCards, computeIndicators
 
@@ -52,8 +53,15 @@ def testMissingHistoryGivesNone():
 REGION = computeIndicators(makeYearly(population=100_000, births=(1000,) * 6, net=100, age65=200, dwellings=200))
 
 
+COUNTRY = REGION
+
+
+def adviceFor(country=COUNTRY, **kwargs) -> list[dict]:
+    return evaluateRules(computeIndicators(makeYearly(**kwargs)), REGION, country)
+
+
 def adviceIds(**kwargs) -> list[str]:
-    return [a["id"] for a in evaluateRules(computeIndicators(makeYearly(**kwargs)), REGION)]
+    return [a["id"] for a in adviceFor(**kwargs)]
 
 
 def testStableMunicipalityGetsNoAdvice():
@@ -102,13 +110,15 @@ def testInfrastructureCatchUpAfterFastGrowth():
 
 
 def testPopulationDeclineBelowRegion():
-    ids = adviceIds(growth=-10, age65=100, age0to14=(150, 150))
+    ids = adviceIds(population=2000, growth=-10, age65=200, age0to14=(300, 300))
     assert "populationDecline" in ids and "infrastructureCatchUp" not in ids
 
 
 def testDwellingsWithoutGrowth():
-    # kraj 10 bytů na 1 000 obyvatel za 5 let, obec 25 a obyvatel nepřibylo
-    assert "dwellingsWithoutGrowth" in adviceIds(age65=100, dwellings=5)
+    # kraj 10 bytů na 1 000 obyvatel za 5 let, obec 25 a obyvatel ubývá
+    item = next(a for a in adviceFor(population=2000, age65=200, age0to14=(300, 300), dwellings=5, growth=-5) if a["id"] == "dwellingsWithoutGrowth")
+    assert "Počet obyvatel za stejné období klesl o 25." in item["reason"]
+    assert "dwellingsWithoutGrowth" not in adviceIds(age65=100, dwellings=5)  # obyvatel neubývá
     assert "dwellingsWithoutGrowth" not in adviceIds(age65=100, dwellings=5, growth=10)
 
 
@@ -117,8 +127,54 @@ def testCooperationForSmallMunicipality():
 
 
 def testAdviceHasCitation():
-    for item in evaluateRules(computeIndicators(makeYearly(population=500, age65=300, births=(9, 9, 9, 5, 5, 5))), REGION):
+    for item in adviceFor(growth=10, age65=300, births=(12, 12, 12, 10, 10, 10), kindergarten=(1, 40)):
         assert item["citation"] and item["text"] and item["reason"]
+
+
+def testSmallMunicipalityShowsOnlyCautionCooperationAndHints():
+    """Obec pod prahem: upozornění, spolupráce a souhrnná karta – žádná samostatná procentní doporučení."""
+    advice = adviceFor(population=55, growth=1, age65=20, age0to14=(5, 10), births=(1, 1, 1, 0, 0, 0))
+    assert [a["id"] for a in advice] == ["smallMunicipality", "cooperation", "dataHints"]
+    assert "%" not in advice[2]["text"] and "Narozených dětí ubývá" in advice[2]["text"]
+
+
+def testSmallMunicipalityWithoutHints():
+    assert adviceIds(population=500, age65=60, births=(5,) * 6) == ["smallMunicipality", "cooperation"]
+
+
+def testAgingOnlyAboveRegionIsSimilar():
+    older = computeIndicators(makeYearly(population=10_000_000, age65=300))  # ČR starší než obec i kraj
+    advice = adviceFor(country=older, age65=250)
+    assert [(a["id"], a["kind"]) for a in advice] == [("agingSimilar", "info")]
+    assert "aging" in adviceIds(age65=300)
+
+
+def testAgingWithoutChildren():
+    """Obec bez dětí nemá index stáří; pravidlo stojí jen na podílu 80+."""
+    oldest = {"census_population": 1000, "census_age_80_plus": 80, "census_age_3_5": 0, "census_age_6_14": 0}
+    advice = next(a for a in adviceFor(population=2000, age0to14=(0, 0), census=oldest) if a["id"] == "aging")
+    assert advice["reason"].startswith("Lidé nad 80 let tvoří 8 %")
+
+
+@pytest.mark.parametrize("n, expected", [(0, "0 dětí"), (1, "1 dítě"), (2, "2 děti"), (4, "4 děti"), (5, "5 dětí"),
+                                         (21, "21 dětí"), (1500, "1 500 dětí")])
+def testChildrenDeclension(n, expected):
+    assert children(n) == expected
+
+
+def testPluralSentences():
+    assert bornSentence(1, " v obci") == "se v obci narodilo 1 dítě"
+    assert bornSentence(3) == "se narodily 3 děti"
+    assert bornSentence(0) == "se narodilo 0 dětí"
+    assert plural(2.5, "člověka", "lidi", "lidí") == "lidí"
+    assert changeSentence("Počet obyvatel", -166) == "Počet obyvatel klesl o 166"
+    assert changeSentence("Počet obyvatel", 12) == "Počet obyvatel vzrostl o 12"
+    assert changeSentence("Počet obyvatel", 0) == "Počet obyvatel se nezměnil"
+
+
+def testMigrationSentence():
+    reason = next(a for a in adviceFor(net=5, age65=100) if a["id"] == "fastGrowth")["reason"]
+    assert reason.startswith("Do obce se ročně přistěhuje o 5 lidí na 1 000 obyvatel víc, než se z ní odstěhuje (kraj: 1).")
 
 
 @pytest.fixture
