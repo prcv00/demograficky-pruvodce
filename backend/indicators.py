@@ -71,20 +71,21 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
     """Karty ukazatelů: hodnota obce, srovnání s krajem a ČR, věta „co to znamená“ a zdroj."""
     y = obec["year"]
 
-    def compare(label, key, unit):
-        return {"label": label, "unit": unit, "municipality": obec[key], "region": kraj[key], "country": cr[key]}
+    def compare(label, key, unit, signed=False):
+        """signed: zobrazit znaménko (změny a salda)"""
+        return {"label": label, "unit": unit, "signed": signed, "municipality": obec[key], "region": kraj[key], "country": cr[key]}
 
     return [
         {
             "id": "population", "title": "Počet obyvatel", "value": obec["population"], "unit": "",
-            "comparisons": [compare(f"Změna {y - 10}–{y}", "populationChange10y", "%")],
+            "comparisons": [compare(f"Změna {y - 10}–{y}", "populationChange10y", "%", True)],
             "meaning": "Ukazuje, jestli obec roste, nebo ubývá – od toho se odvíjí potřeba škol, služeb i bydlení.",
             "source": f"{MOS_SOURCE}, stav k 31. 12. {y}",
         },
         {
             "id": "births", "title": f"Narození {y - 2}–{y}", "value": obec["birthsLast3"], "unit": "",
             "detail": f"V letech {y - 5}–{y - 3} se narodilo {count(obec['birthsPrevious3'])} dětí.",
-            "comparisons": [compare("Změna proti předchozím 3 letům", "birthsChange", "%")],
+            "comparisons": [compare("Změna proti předchozím 3 letům", "birthsChange", "%", True)],
             "meaning": "Děti narozené v obci za poslední tři roky budou za pár let potřebovat místo ve školce a ve škole.",
             "source": f"{MOS_SOURCE}, {y - 5}–{y}",
         },
@@ -93,7 +94,7 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
             "value": None if obec["children3to5"] is None else f"{count(obec['children3to5'])} / {count(obec['children6to14'])}",
             "unit": "",
             "detail": None if obec["children3to5"] is not None else "ČSÚ tento údaj zveřejňuje jen za obce s 1 000 a více obyvateli.",
-            "comparisons": [compare(f"Změna počtu dětí 0–14 let, 2019–{y}", "children0to14Change", "%")],
+            "comparisons": [compare(f"Změna počtu dětí 0–14 let, 2019–{y}", "children0to14Change", "%", True)],
             "meaning": "Děti ve věku 3–5 let chodí do mateřské školy, děti ve věku 6–14 let do základní školy.",
             "source": f"{CENSUS_SOURCE} (počty dětí); {MOS_SOURCE} (změna 2019–{y})",
         },
@@ -111,7 +112,7 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
         },
         {
             "id": "migration", "title": f"Saldo stěhování {y - 4}–{y}", "value": obec["netMigration"], "unit": "osob",
-            "comparisons": [compare("Ročně na 1 000 obyvatel", "netMigrationRate", "‰")],
+            "comparisons": [compare("Ročně na 1 000 obyvatel", "netMigrationRate", "‰", True)],
             "meaning": "Kladné číslo znamená, že se do obce víc lidí přistěhovalo, než se z ní odstěhovalo.",
             "source": f"{MOS_SOURCE}, {y - 4}–{y}",
         },

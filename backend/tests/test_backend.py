@@ -106,8 +106,9 @@ def client(tmp_path, monkeypatch):
     return TestClient(main.app)
 
 
-def testSearchIsCaseInsensitive(client):
-    assert client.get("/api/municipalities", params={"q": "malá"}).json() == [{"code": "111111", "name": "Malá Ves", "district": "Okres"}]
+@pytest.mark.parametrize("q", ["Malá", "malá", "mala ves"])
+def testSearchIgnoresCaseAndDiacritics(client, q):
+    assert client.get("/api/municipalities", params={"q": q}).json() == [{"code": "111111", "name": "Malá Ves", "district": "Okres"}]
 
 
 def testMunicipalityDetail(client):

@@ -1,23 +1,24 @@
-const SEVERITY = {
-  critical: { label: 'Kritické', icon: '⛔', border: 'border-critical' },
-  warning: { label: 'Upozornění', icon: '⚠️', border: 'border-warning' },
-  info: { label: 'Informace', icon: 'ℹ️', border: 'border-stone-400' },
+const KIND = {
+  advice: { label: 'Doporučení', icon: '💡', border: 'border-accent' },
+  caution: { label: 'Upozornění', icon: '⚠️', border: 'border-warning' },
 }
 
 export default function AdviceCards({ advice }) {
-  if (!advice.length) return <p className="text-stone-500">Žádná doporučení – demografický vývoj obce je vyrovnaný.</p>
+  if (!advice.length) return <p className="text-stone-500">Pro tuto obec nemáme žádné doporučení – vývoj odpovídá kraji.</p>
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3 md:grid-cols-2">
       {advice.map((item) => {
-        const severity = SEVERITY[item.severity]
+        const kind = KIND[item.kind]
         return (
-          <article key={item.id} className={`rounded-xl border-l-4 bg-white p-4 shadow-sm ${severity.border}`}>
-            <div className="text-xs font-medium uppercase tracking-wide text-stone-500">
-              {severity.icon} {severity.label}
-            </div>
+          <article key={item.id} className={`rounded-xl border-l-4 bg-white p-4 shadow-sm ${kind.border}`}>
+            <div className="text-xs font-medium uppercase tracking-wide text-stone-500">{kind.icon} {kind.label}</div>
             <h3 className="mt-1 font-semibold">{item.title}</h3>
-            <p className="mt-1 text-sm text-stone-700">{item.text}</p>
+            <p className="mt-1 text-sm text-stone-600">{item.reason}</p>
+            <p className="mt-2 text-sm">
+              {item.text}{' '}
+              <a href="#zdroje" className="text-stone-500 underline hover:text-stone-800">({item.citation})</a>
+            </p>
           </article>
         )
       })}

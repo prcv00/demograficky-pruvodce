@@ -1,4 +1,5 @@
 import sqlite3
+import unicodedata
 from functools import cache
 
 import pandas as pd
@@ -16,10 +17,15 @@ def query(sql: str, params: tuple = ()) -> pd.DataFrame:
         return pd.read_sql_query(sql, conn, params=params)
 
 
+def searchKey(text: str) -> str:
+    """Bez diakritiky a velikosti písmen: 'Jáchymov' -> 'jachymov'."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().casefold()
+
+
 @cache
 def municipalities() -> pd.DataFrame:
     df = query("SELECT code, name, district FROM territory WHERE level = 'obec' ORDER BY name")
-    return df.assign(key=df.name.str.casefold())
+    return df.assign(key=df.name.map(searchKey))
 
 
 def indicatorsFor(code: str) -> tuple[dict, pd.DataFrame]:
@@ -30,7 +36,7 @@ def indicatorsFor(code: str) -> tuple[dict, pd.DataFrame]:
 @app.get("/api/municipalities")
 def searchMunicipalities(q: str = ""):
     df = municipalities()
-    return df[df.key.str.contains(q.casefold(), regex=False)].head(20)[["code", "name", "district"]].to_dict("records")
+    return df[df.key.str.contains(searchKey(q), regex=False)].head(20)[["code", "name", "district"]].to_dict("records")
 
 
 @app.get("/api/municipality/{code}")

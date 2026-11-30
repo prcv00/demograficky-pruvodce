@@ -1,0 +1,39 @@
+const REFERENCES = [
+  ['Český statistický úřad. (2023). ', 'Projekce obyvatelstva České republiky – 2023–2100', ' (kód 130139-23).', 'https://csu.gov.cz/csu/czso/projekce-obyvatelstva-ceske-republiky-2023-2100'],
+  ['Jirásek, P. (2025). Demografické prognózy jako nástroj pro územní plánování v ČR: metody, příklady a legislativa. ', 'Urbanismus a územní rozvoj, 28', '(2), 4–17.'],
+  ['Šrámková, N. (2026). ', 'Plné třídy i prázdné lavice: Výzvy demografického vývoje pro české školství', ' [Resumé analýzy, Audit vzdělávacího systému 2025]. EDUin.', 'https://www.eduin.cz/app/uploads/2026/03/AUDIT_2025_demografie_resume.pdf'],
+  ['World Health Organization. (2007). ', 'Global age-friendly cities: A guide', '.', 'https://www.who.int/publications/i/item/9789241547307'],
+  ['UN-Habitat. (2025). ', 'SDG indicator metadata: Indicator 11.3.1', '.', 'https://unstats.un.org/sdgs/metadata/files/Metadata-11-03-01.pdf'],
+  ['PAQ Research. (2026). ', 'DataPAQ – prohlížečka regionálních dat', '.', 'https://datapaq.cz/'],
+]
+
+const DATA = [
+  ['Databáze MOS – otevřená data (počet obyvatel, narození, stěhování, věk 0–14 a 65+, dokončené byty; 2015–2025)', 'https://csu.gov.cz/produkty/databaze-mos-otevrena-data'],
+  ['Výsledky Sčítání 2021 – otevřená data (věk obyvatel, stav k 26. 3. 2021)', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
+]
+
+export default function SourcesPage() {
+  return (
+    <section className="max-w-3xl space-y-6">
+      <h2 className="text-2xl font-semibold">Zdroje</h2>
+      <ul className="space-y-3">
+        {REFERENCES.map(([before, italic, after, url]) => (
+          <li key={italic} className="pl-8 -indent-8">
+            {before}<i>{italic}</i>{after}{' '}
+            {url && <a href={url} className="break-all text-accent underline">{url}</a>}
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="text-lg font-semibold">Data: Český statistický úřad</h3>
+      <ul className="list-disc space-y-1 pl-5">
+        {DATA.map(([label, url]) => <li key={url}><a href={url} className="text-accent underline">{label}</a></li>)}
+      </ul>
+      <p className="text-sm text-stone-600">
+        Hodnoty za kraj a ČR jsou spočítané ze stejných dat a za stejný rok jako hodnoty obce. Údaje ze Sčítání 2021 se týkají
+        obyvatel s obvyklým pobytem, ostatní údaje obyvatel s trvalým pobytem k 31. 12. Věk po jednotlivých letech (děti 3–5
+        a 6–14 let) ČSÚ zveřejňuje jen za obce s 1 000 a více obyvateli.
+      </p>
+    </section>
+  )
+}
