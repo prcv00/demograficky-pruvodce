@@ -1,11 +1,12 @@
 import sqlite3
+from functools import cache
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 
-from data_updater import DB_PATH
+from data_updater import COUNTRY, DB_PATH
 from expertRules import evaluateRules
-from indicators import buildPyramid, computeIndicators
+from indicators import buildCards, buildPyramid, buildTrend, computeIndicators
 
 app = FastAPI(title="Demografický průvodce starosty")
 
@@ -15,27 +16,41 @@ def query(sql: str, params: tuple = ()) -> pd.DataFrame:
         return pd.read_sql_query(sql, conn, params=params)
 
 
+@cache
+def municipalities() -> pd.DataFrame:
+    df = query("SELECT code, name, district FROM territory WHERE level = 'obec' ORDER BY name")
+    return df.assign(key=df.name.str.casefold())
+
+
+def indicatorsFor(code: str) -> tuple[dict, pd.DataFrame]:
+    yearly = query("SELECT year, indicator, value FROM yearly_stat WHERE territory_code = ?", (code,))
+    return computeIndicators(yearly), yearly
+
+
 @app.get("/api/municipalities")
 def searchMunicipalities(q: str = ""):
-    df = query(
-        "SELECT DISTINCT municipality_code AS code, municipality_name AS name FROM population "
-        "WHERE municipality_name LIKE ? ORDER BY municipality_name LIMIT 20",
-        (f"%{q}%",),
-    )
-    return df.to_dict("records")
+    df = municipalities()
+    return df[df.key.str.contains(q.casefold(), regex=False)].head(20)[["code", "name", "district"]].to_dict("records")
 
 
 @app.get("/api/municipality/{code}")
-def getMunicipality(code: int):
-    df = query("SELECT * FROM population WHERE municipality_code = ?", (code,))
-    if df.empty:
+def getMunicipality(code: str):
+    territory = query("SELECT * FROM territory WHERE code = ? AND level = 'obec'", (code,))
+    if territory.empty:
         raise HTTPException(404, "Obec nenalezena")
+    info = territory.iloc[0]
 
-    indicators = computeIndicators(df)
+    obec, yearly = indicatorsFor(code)
+    kraj, _ = indicatorsFor(info.region_code)
+    cr, _ = indicatorsFor(COUNTRY[0])
     return {
         "code": code,
-        "name": df.municipality_name.iloc[0],
-        "indicators": indicators,
-        "pyramid": buildPyramid(df),
-        "advice": evaluateRules(indicators),
+        "name": info["name"],
+        "district": info.district,
+        "regionName": info.region_name,
+        "year": obec["year"],
+        "cards": buildCards(obec, kraj, cr),
+        "trend": buildTrend(yearly),
+        "pyramid": buildPyramid(query("SELECT * FROM census_age WHERE territory_code = ?", (code,))),
+        "advice": evaluateRules(obec, kraj),
     }

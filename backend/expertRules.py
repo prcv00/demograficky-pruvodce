@@ -1,73 +1,93 @@
 """
-Expertní systém: sada pravidel nad demografickými ukazateli obce.
+Expertní systém: rady pro starostu podle rešerše.
 
-Jak přidat pravidlo:
-  1. napište funkci, která přijme dict ukazatelů (viz indicators.computeIndicators)
-     a vrátí doporučení přes `advice(...)`, nebo None, pokud se jí obec netýká,
-  2. přidejte ji do seznamu RULES na konci souboru.
-
-Prahové hodnoty jsou na začátku souboru, aby šly snadno doladit podle rešerše.
+Každé pravidlo = podmínka (jen relativní: vůči kraji, nebo směr vývoje) -> 1–2 věty -> citace (stránka Zdroje).
+Pravidlo je funkce (obec, kraj) -> rada | None; nové pravidlo stačí připsat do seznamu RULES.
 """
 
-AGING_INDEX_HIGH = 150      # senioři na 100 dětí
-AGING_INDEX_WARNING = 120
-PRESCHOOL_GROWTH = 10       # % růst dětí 0–4 let za sledované období
-SCHOOL_AGE_GROWTH = 10      # % růst dětí 5–14 let
-CHILDREN_DECLINE = -10      # % pokles dětí
+# Autorská volba (zdroje práh nedávají): kdy je obec "malá" a čísla mohou výrazně kolísat.
+SMALL_POPULATION = 1000
+SMALL_EVENTS = 30          # narození za poslední 3 roky
+# Autorská volba: "výrazně nad krajem" = roční saldo stěhování na 1 000 obyvatel aspoň dvojnásobné proti kraji.
+MIGRATION_FACTOR = 2
 
 
-def fmt(number: float) -> str:
-    """České formátování čísla v textu rady (desetinná čárka)."""
-    return str(number).replace(".", ",")
+def advice(id: str, kind: str, title: str, reason: str, text: str, citation: str) -> dict:
+    """kind: 'advice' (rada) | 'caution' (upozornění na nejistotu)"""
+    return {"id": id, "kind": kind, "title": title, "reason": reason, "text": text, "citation": citation}
 
 
-def advice(id: str, severity: str, title: str, text: str) -> dict:
-    """severity: 'critical' | 'warning' | 'info'"""
-    return {"id": id, "severity": severity, "title": title, "text": text}
+def num(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",").replace(",0", "")
 
 
-def agingRule(ind: dict) -> dict | None:
-    index = ind["agingIndex"]
-    if index is None or index < AGING_INDEX_WARNING:
+def childrenDecliningRule(obec: dict, kraj: dict) -> dict | None:
+    # Pokles dětí 3–5 let za obce sledovat nelze (věk po jednotlivých letech je jen ze Sčítání 2021),
+    # proto podmínka stojí na počtu narozených.
+    if obec["birthsLast3"] is None or obec["birthsPrevious3"] is None or obec["birthsLast3"] >= obec["birthsPrevious3"]:
         return None
-    severity = "critical" if index >= AGING_INDEX_HIGH else "warning"
+    y = obec["year"]
     return advice(
-        "aging", severity, "Stárnoucí populace",
-        f"Na 100 dětí připadá {index} seniorů (65+), senioři tvoří {fmt(ind['seniorsShare'])} % obyvatel. "
-        "Plánujte kapacity sociálních služeb, pečovatelské služby a bezbariérovost veřejného prostoru.",
+        "childrenDeclining", "advice", "Dětí ubývá",
+        f"Za roky {y - 2}–{y} se v obci narodilo {obec['birthsLast3']:.0f} dětí, v letech {y - 5}–{y - 3} to bylo {obec['birthsPrevious3']:.0f}.",
+        "Plánujte kapacity školky a školy podle počtu dětí narozených v obci za poslední tři roky. Při úbytku dětí "
+        "zvažte víceúčelové využití budov (komunitní centrum, služby pro seniory) a spolupráci s okolními obcemi.",
+        "Šrámková, 2026, s. 1, 6",
     )
 
 
-def preschoolCapacityRule(ind: dict) -> dict | None:
-    change = ind["preschoolChange"]
-    if change >= PRESCHOOL_GROWTH:
-        return advice(
-            "preschoolGrowth", "warning", "Rostoucí počet předškoláků",
-            f"Počet dětí do 5 let vzrostl od roku {ind['compareYear']} o {fmt(change)} %. "
-            "Prověřte kapacity mateřských škol – za 1–5 let poroste i poptávka po místech v ZŠ.",
-        )
-    if change <= CHILDREN_DECLINE:
-        return advice(
-            "preschoolDecline", "info", "Ubývá předškoláků",
-            f"Počet dětí do 5 let klesl o {fmt(abs(change))} %. Zvažte sdílení kapacit MŠ s okolními obcemi "
-            "a využití uvolněných prostor (např. pro seniory).",
-        )
-    return None
+def fastGrowthRule(obec: dict, kraj: dict) -> dict | None:
+    rate, regionRate = obec["netMigrationRate"], kraj["netMigrationRate"]
+    migrationHigh = rate is not None and rate > 0 and rate >= MIGRATION_FACTOR * regionRate
+    childrenGrowing = (obec["children0to14Change"] or 0) > 0
+    if not (migrationHigh or childrenGrowing):
+        return None
+    reasons = []
+    if migrationHigh:
+        reasons.append(f"ročně se do obce přistěhuje o {num(rate)} lidí na 1 000 obyvatel víc, než odejde (kraj: {num(regionRate)})")
+    if childrenGrowing:
+        reasons.append(f"počet dětí do 15 let od roku 2019 vzrostl o {num(obec['children0to14Change'])} %")
+    return advice(
+        "fastGrowth", "advice", "Obyvatel rychle přibývá",
+        "V obci " + " a ".join(reasons) + ".",
+        "Než obec rozšíří zastavitelné plochy, vyplatí se nechat si zpracovat prognózu vývoje obyvatel a v územním plánu "
+        "vyhradit místo pro školku, školu a další vybavenost. Developeři se mohou na infrastruktuře podílet, např. přes plánovací smlouvy.",
+        "Jirásek, 2025, s. 10, 12, 15",
+    )
 
 
-def schoolCapacityRule(ind: dict) -> dict | None:
-    change = ind["schoolAgeChange"]
-    if change >= SCHOOL_AGE_GROWTH:
-        return advice(
-            "schoolGrowth", "warning", "Tlak na kapacity základních škol",
-            f"Počet dětí ve věku 5–14 let vzrostl o {fmt(change)} %. "
-            "Zvažte rozšíření ZŠ nebo spolupráci se spádovými obcemi.",
-        )
-    return None
+def agingRule(obec: dict, kraj: dict) -> dict | None:
+    agingHigher = obec["agingIndex"] is not None and obec["agingIndex"] > kraj["agingIndex"]
+    oldestHigher = obec["seniors80Share"] is not None and obec["seniors80Share"] > kraj["seniors80Share"]
+    if not (agingHigher or oldestHigher):
+        return None
+    reasons = []
+    if agingHigher:
+        reasons.append(f"na 100 dětí připadá {obec['agingIndex']:.0f} seniorů (kraj: {kraj['agingIndex']:.0f})")
+    if oldestHigher:
+        reasons.append(f"lidé nad 80 let tvoří {num(obec['seniors80Share'])} % obyvatel (kraj: {num(kraj['seniors80Share'])} %)")
+    return advice(
+        "aging", "advice", "Obec stárne rychleji než kraj",
+        "V obci " + " a ".join(reasons) + ".",
+        "Zaměřte se na oblasti, které obec přímo ovlivní: dopravu, bydlení, venkovní prostory a komunitní podporu. "
+        "Nejrychleji přibývá lidí nad 80 let.",
+        "World Health Organization, 2007, s. 1; Český statistický úřad, 2023, s. 16",
+    )
 
 
-RULES = [agingRule, preschoolCapacityRule, schoolCapacityRule]
+def smallMunicipalityRule(obec: dict, kraj: dict) -> dict | None:
+    if obec["population"] >= SMALL_POPULATION and (obec["birthsLast3"] or 0) >= SMALL_EVENTS:
+        return None
+    return advice(
+        "smallMunicipality", "caution", "Malá čísla – pozor na výklad",
+        f"Obec má {obec['population']:.0f} obyvatel a za poslední tři roky v ní přišlo na svět {obec['birthsLast3'] or 0:.0f} dětí.",
+        "Malá čísla mohou z roku na rok výrazně kolísat. Spolehlivější obrázek dá pohled na víc let a na okolní obce.",
+        "Jirásek, 2025, s. 5; Šrámková, 2026, s. 1, 6",
+    )
 
 
-def evaluateRules(ind: dict) -> list[dict]:
-    return [result for rule in RULES if (result := rule(ind))]
+RULES = [smallMunicipalityRule, childrenDecliningRule, fastGrowthRule, agingRule]
+
+
+def evaluateRules(obec: dict, kraj: dict) -> list[dict]:
+    return [result for rule in RULES if (result := rule(obec, kraj))]
