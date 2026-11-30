@@ -8,17 +8,19 @@ from indicators import buildCards, computeIndicators
 
 
 def makeYearly(population=1000, growth=0, births=(10, 10, 10, 10, 10, 10), net=0, age0to14=(150, 150),
-               age65=200, census=None) -> pd.DataFrame:
+               age65=200, census=None, dwellings=2, kindergarten=None) -> pd.DataFrame:
     """Syntetická data jednoho území za 2015–2025 (births = posledních 6 let, age0to14 = 2019 a 2025)."""
     rows = []
     for year in range(2015, 2026):
         rows += [(year, "population", population + growth * (year - 2015)), (year, "immigrants", 50 + net), (year, "emigrants", 50)]
         if year < 2025:
-            rows.append((year, "dwellings_completed", 2))
+            rows.append((year, "dwellings_completed", dwellings))
     rows += [(2020 + i, "births", b) for i, b in enumerate(births)]
     rows += [(2019, "age_0_14", age0to14[0]), (2025, "age_0_14", age0to14[1]), (2025, "age_65_plus", age65)]
     census = census or {"census_population": 1000, "census_age_80_plus": 40, "census_age_3_5": 30, "census_age_6_14": 90}
     rows += [(2021, name, value) for name, value in census.items()]
+    if kindergarten:  # (počet mateřských škol, počet dětí v nich) v roce 2024
+        rows += [(2024, "kindergartens", kindergarten[0]), (2024, "kindergarten_children", kindergarten[1])]
     return pd.DataFrame(rows, columns=["year", "indicator", "value"])
 
 
@@ -47,7 +49,7 @@ def testMissingHistoryGivesNone():
     assert buildCards(ind, ind, ind)[0]["comparisons"][0]["municipality"] is None
 
 
-REGION = computeIndicators(makeYearly(population=100_000, births=(1000,) * 6, net=100, age65=200))
+REGION = computeIndicators(makeYearly(population=100_000, births=(1000,) * 6, net=100, age65=200, dwellings=200))
 
 
 def adviceIds(**kwargs) -> list[str]:
@@ -81,6 +83,37 @@ def testAgingFasterThanRegion():
 def testSmallMunicipalityCaution():
     assert adviceIds(population=500, age65=60, births=(5,) * 6)[0] == "smallMunicipality"
     assert "smallMunicipality" in adviceIds(births=(3,) * 6, age65=100)
+
+
+def testSchoolAgeChildrenAboveRegion():
+    many = {"census_population": 1000, "census_age_80_plus": 40, "census_age_3_5": 60, "census_age_6_14": 150}
+    assert "schoolAgeChildren" in adviceIds(age65=100, census=many)
+
+
+def testSmallKindergarten():
+    assert "smallKindergarten" in adviceIds(age65=100, kindergarten=(1, 40))
+    assert "smallKindergarten" not in adviceIds(age65=100, kindergarten=(1, 60))
+    assert "smallKindergarten" not in adviceIds(age65=100, kindergarten=(0, 0))
+
+
+def testInfrastructureCatchUpAfterFastGrowth():
+    # kraj za 10 let +0 %, obec +10 % (≥ 2× kraj)
+    assert "infrastructureCatchUp" in adviceIds(growth=10, age65=100)
+
+
+def testPopulationDeclineBelowRegion():
+    ids = adviceIds(growth=-10, age65=100, age0to14=(150, 150))
+    assert "populationDecline" in ids and "infrastructureCatchUp" not in ids
+
+
+def testDwellingsWithoutGrowth():
+    # kraj 10 bytů na 1 000 obyvatel za 5 let, obec 25 a obyvatel nepřibylo
+    assert "dwellingsWithoutGrowth" in adviceIds(age65=100, dwellings=5)
+    assert "dwellingsWithoutGrowth" not in adviceIds(age65=100, dwellings=5, growth=10)
+
+
+def testCooperationForSmallMunicipality():
+    assert "cooperation" in adviceIds(population=500, age65=50)
 
 
 def testAdviceHasCitation():

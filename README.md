@@ -42,7 +42,7 @@ V nastavení repozitáře (Settings → Pages) musí být zdroj „Deploy from a
 
 | Data | Zdroj | Roky |
 |---|---|---|
-| Počet obyvatel, narození, přistěhovalí, vystěhovalí, věk 0–14 a 65+, dokončené byty | [Databáze MOS – otevřená data](https://csu.gov.cz/produkty/databaze-mos-otevrena-data) | 2015–2025 (byty do 2024) |
+| Počet obyvatel, narození, přistěhovalí, vystěhovalí, věk 0–14 a 65+, dokončené byty, mateřské školy a děti v nich | [Databáze MOS – otevřená data](https://csu.gov.cz/produkty/databaze-mos-otevrena-data) | 2015–2025 (byty do 2024) |
 | Věk po 5letých skupinách a pohlaví (pyramida, podíl 80+) | [Sčítání 2021 – otevřená data](https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data), `sldb2021_vek5_pohlavi` | 2021 |
 | Děti 3–5 a 6–14 let | tamtéž, `sldb2021_vek1_pohlavi` (jen obce s 1 000+ obyvateli) | 2021 |
 | Příslušnost obcí ke krajům | DataStat, sada RSO05 | 2025 |
@@ -56,7 +56,7 @@ Kraj a ČR se počítají součtem obcí ze stejných dat a roku (u Sčítání 
 |---|---|
 | `backend/data_updater.py` | stažení a zpracování dat → SQLite (`territory`, `yearly_stat`, `census_age`) |
 | `backend/indicators.py` | výpočet ukazatelů (stejně pro obec, kraj i ČR) a karty pro web |
-| `backend/expertRules.py` | 4 pravidla s podmínkami vůči kraji / směru vývoje a citacemi |
+| `backend/expertRules.py` | 10 pravidel s podmínkami vůči kraji / směru vývoje a citacemi |
 | `backend/main.py` | API: `GET /api/municipalities?q=`, `GET /api/municipality/{kod_obce}` |
 | `backend/export_static.py` | export odpovědí API do JSON pro statický web |
 | `frontend/src/components/` | vyhledávání, rady, karty ukazatelů, vývoj v čase, pyramida, stránka Zdroje |

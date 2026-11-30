@@ -2,7 +2,7 @@
 Data pipeline: stáhne otevřená data ČSÚ, vyčistí je a uloží do SQLite.
 
 Zdroje (všechny za obce, aktuální číselník obcí):
-  - Databáze MOS – otevřená data: roční stav a pohyb obyvatel, věk 0–14 / 65+, dokončené byty
+  - Databáze MOS – otevřená data: roční stav a pohyb obyvatel, věk 0–14 / 65+, dokončené byty, mateřské školy
   - Sčítání 2021 – otevřená data: obyvatelé podle 5letých skupin a pohlaví (pyramida, 80+) a podle
     jednotek věku (děti 3–5 a 6–14; ČSÚ je zveřejňuje jen za obce s 1 000 a více obyvateli)
   - DataStat RSO05: příslušnost obcí do krajů
@@ -40,6 +40,8 @@ MOS_INDICATORS = {
     "110930": "age_0_14",             # obyvatelé ve věku 0–14 k 31. 12.
     "110990": "age_65_plus",          # obyvatelé ve věku 65+ k 31. 12.
     "121800": "dwellings_completed",  # dokončené byty
+    "040300": "kindergartens",        # mateřské školy v obci
+    "040310": "kindergarten_children",  # děti v mateřských školách v obci
 }
 COUNTRY = ("CZ", "Česko")
 

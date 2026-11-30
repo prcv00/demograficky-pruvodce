@@ -8,8 +8,11 @@ Pravidlo je funkce (obec, kraj) -> rada | None; nové pravidlo stačí připsat 
 # Autorská volba (zdroje práh nedávají): kdy je obec "malá" a čísla mohou výrazně kolísat.
 SMALL_POPULATION = 1000
 SMALL_EVENTS = 30          # narození za poslední 3 roky
-# Autorská volba: "výrazně nad krajem" = roční saldo stěhování na 1 000 obyvatel aspoň dvojnásobné proti kraji.
-MIGRATION_FACTOR = 2
+# Autorská volba: "výrazně nad krajem" = aspoň dvojnásobek hodnoty kraje (saldo stěhování, růst obyvatel).
+ABOVE_REGION_FACTOR = 2
+# Ze zdroje (Šrámková, 2026, s. 3): nejcitlivější jsou školky do 24 dětí (1 třída) a s 25–48 dětmi (2 třídy).
+# Počítá se s dětmi v mateřských školách v obci (Databáze MOS).
+SMALL_KINDERGARTEN = 48
 
 
 def advice(id: str, kind: str, title: str, reason: str, text: str, citation: str) -> dict:
@@ -38,7 +41,7 @@ def childrenDecliningRule(obec: dict, kraj: dict) -> dict | None:
 
 def fastGrowthRule(obec: dict, kraj: dict) -> dict | None:
     rate, regionRate = obec["netMigrationRate"], kraj["netMigrationRate"]
-    migrationHigh = rate is not None and rate > 0 and rate >= MIGRATION_FACTOR * regionRate
+    migrationHigh = rate is not None and rate > 0 and rate >= ABOVE_REGION_FACTOR * regionRate
     childrenGrowing = (obec["children0to14Change"] or 0) > 0
     if not (migrationHigh or childrenGrowing):
         return None
@@ -86,7 +89,90 @@ def smallMunicipalityRule(obec: dict, kraj: dict) -> dict | None:
     )
 
 
-RULES = [smallMunicipalityRule, childrenDecliningRule, fastGrowthRule, agingRule]
+def schoolAgeChildrenRule(obec: dict, kraj: dict) -> dict | None:
+    share, regionShare = obec["schoolAgeShare"], kraj["schoolAgeShare"]
+    if share is None or share <= regionShare:
+        return None
+    return advice(
+        "schoolAgeChildren", "advice", "Hodně dětí ve věku školky a školy",
+        f"Děti ve věku 3–14 let tvořily při Sčítání 2021 {num(share)} % obyvatel obce (kraj: {num(regionShare)} %).",
+        "Zpřesněte skutečné kapacity školky a školy. V příměstských obcích místa chybějí a kapacity prvního stupně "
+        "v okolí Prahy a Brna nestačí ani pro spádové děti.",
+        "Šrámková, 2026, s. 2, 4, 6",
+    )
+
+
+def smallKindergartenRule(obec: dict, kraj: dict) -> dict | None:
+    children = obec["kindergartenChildren"]
+    if not obec["kindergartens"] or children is None or children > SMALL_KINDERGARTEN:
+        return None
+    return advice(
+        "smallKindergarten", "advice", "Malá školka je citlivá na každé dítě",
+        f"Do mateřské školy v obci chodilo v roce {obec['kindergartenYear']} {children:.0f} dětí – zhruba jedna až dvě třídy.",
+        "U takto malých školek může pár dětí navíc znamenat přístavbu a pár dětí méně dotování poloprázdného provozu "
+        "nebo v krajním případě zavření školky. Plánujte podle počtu dětí narozených v obci za poslední tři roky.",
+        "Šrámková, 2026, s. 1, 3",
+    )
+
+
+def infrastructureCatchUpRule(obec: dict, kraj: dict) -> dict | None:
+    change, regionChange = obec["populationChange10y"], kraj["populationChange10y"]
+    if change is None or change <= 0 or change < ABOVE_REGION_FACTOR * regionChange:
+        return None
+    return advice(
+        "infrastructureCatchUp", "advice", "Vybavenost musí držet krok s výstavbou",
+        f"Za 10 let obyvatel přibylo o {num(change)} % (kraj: {num(regionChange)} %).",
+        "Prověřte, zda škola, školka, silnice, voda a čistírna odpadních vod stačí pro nové obyvatele – dohánět vybavenost "
+        "dodatečně stojí obec nemalé peníze. Líbeznice znaly odhad počtu obyvatel dřív, než povolily výstavbu, a vyhradily "
+        "místo pro školku a školu; v Moravanech přibývaly domy rychleji než školy a služby.",
+        "Jirásek, 2025, s. 10–12",
+    )
+
+
+def populationDeclineRule(obec: dict, kraj: dict) -> dict | None:
+    change, regionChange = obec["populationChange10y"], kraj["populationChange10y"]
+    if change is None or change >= 0 or change >= regionChange:
+        return None
+    return advice(
+        "populationDecline", "advice", "Obyvatel ubývá rychleji než v kraji",
+        f"Za 10 let obyvatel ubylo o {num(abs(change))} % (kraj: {num(regionChange)} %).",
+        "Zavření školy či školky může vést k odchodu mladých rodin – škola bývá kulturním centrem obce. Než o něm obec "
+        "rozhodne, může zvážit spolupráci s okolními obcemi a změny ve škole i v rozvoji obce vysvětlovat občanům včas a otevřeně.",
+        "Šrámková, 2026, s. 3–4, 6; Jirásek, 2025, s. 12",
+    )
+
+
+def dwellingsWithoutGrowthRule(obec: dict, kraj: dict) -> dict | None:
+    rate, growth = obec["dwellingsRate"], obec["populationGrowth5y"]
+    if not obec["dwellings5y"] or rate is None or rate <= kraj["dwellingsRate"] or growth is None or growth > 0:
+        return None
+    y = obec["dwellingsYear"]
+    return advice(
+        "dwellingsWithoutGrowth", "advice", "Staví se, ale obyvatel nepřibývá",
+        f"V letech {y - 4}–{y} se dokončilo {obec['dwellings5y']:.0f} bytů ({num(rate)} na 1 000 obyvatel, kraj: {num(kraj['dwellingsRate'])}), "
+        f"počet obyvatel se přitom změnil o {growth:.0f}.",
+        "Předimenzované zastavitelné plochy jsou rizikem pro udržitelný rozvoj obce. Sledujte, zda obec neroste plochou "
+        "rychleji než počtem obyvatel – to měří i ukazatel cílů udržitelného rozvoje 11.3.1.",
+        "Jirásek, 2025, s. 12; UN-Habitat, 2025",
+    )
+
+
+def cooperationRule(obec: dict, kraj: dict) -> dict | None:
+    if obec["population"] >= SMALL_POPULATION:
+        return None
+    return advice(
+        "cooperation", "advice", "Plánujte společně s okolními obcemi",
+        f"Obec má {obec['population']:.0f} obyvatel.",
+        "Odhad vývoje pro širší území je spolehlivější než pro malou obec, zvlášť v dopravně propojené lokalitě. "
+        "Pro školy existuje několik modelů spolupráce obcí, od samostatného zřizovatele po svazkové školy.",
+        "Šrámková, 2026, s. 6; Gargulák, 2025, snímek 16",
+    )
+
+
+RULES = [
+    smallMunicipalityRule, childrenDecliningRule, schoolAgeChildrenRule, smallKindergartenRule, fastGrowthRule,
+    infrastructureCatchUpRule, populationDeclineRule, agingRule, dwellingsWithoutGrowthRule, cooperationRule,
+]
 
 
 def evaluateRules(obec: dict, kraj: dict) -> list[dict]:

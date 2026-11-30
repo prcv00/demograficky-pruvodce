@@ -23,6 +23,10 @@ def minus(a, b):
     return None if a is None or b is None else a - b
 
 
+def plus(a, b):
+    return None if a is None or b is None else a + b
+
+
 def count(value) -> str:
     return "–" if value is None else f"{value:.0f}"
 
@@ -39,8 +43,12 @@ def computeIndicators(yearly: pd.DataFrame) -> dict:
         values = [get(indicator, y) for y in range(fromYear, toYear + 1)]
         return None if None in values else sum(values)
 
-    last = int(table.population.last_valid_index())
-    dwellingsYear = int(table.dwellings_completed.last_valid_index())
+    def lastYear(indicator):
+        return int(table[indicator].last_valid_index()) if indicator in table else None
+
+    last = lastYear("population")
+    dwellingsYear = lastYear("dwellings_completed")
+    kindergartenYear = lastYear("kindergarten_children")
     population = get("population", last)
     migration = minus(total("immigrants", last - 4, last), total("emigrants", last - 4, last))
     birthsLast3, birthsPrevious3 = total("births", last - 2, last), total("births", last - 5, last - 3)
@@ -55,16 +63,29 @@ def computeIndicators(yearly: pd.DataFrame) -> dict:
         "children0to14Change": percentChange(get("age_0_14", 2019), get("age_0_14", last)),
         "children3to5": get("census_age_3_5", CENSUS_YEAR),
         "children6to14": get("census_age_6_14", CENSUS_YEAR),
+        "schoolAgeShare": ratio(plus(get("census_age_3_5", CENSUS_YEAR), get("census_age_6_14", CENSUS_YEAR)),
+                                get("census_population", CENSUS_YEAR)),
         "seniorsShare": ratio(get("age_65_plus", last), population),
         "seniors80Share": ratio(get("census_age_80_plus", CENSUS_YEAR), get("census_population", CENSUS_YEAR)),
         "agingIndex": ratio(get("age_65_plus", last), get("age_0_14", last), digits=0),
         "netMigration": migration,
         "netMigrationRate": ratio(migration, total("population", last - 4, last), base=1000),  # roční průměr na 1 000 obyv.
+        "kindergartenYear": kindergartenYear,
+        "kindergartens": get("kindergartens", kindergartenYear),
+        "kindergartenChildren": get("kindergarten_children", kindergartenYear),
         "dwellingsYear": dwellingsYear,
         "dwellings5y": total("dwellings_completed", dwellingsYear - 4, dwellingsYear),
         "populationGrowth5y": minus(get("population", dwellingsYear), get("population", dwellingsYear - 5)),
         "dwellingsRate": ratio(total("dwellings_completed", dwellingsYear - 4, dwellingsYear), get("population", dwellingsYear), base=1000),
     }
+
+
+def kindergartenText(obec: dict) -> str | None:
+    if obec["kindergartens"] is None:
+        return None
+    if not obec["kindergartens"]:
+        return f"V obci nebyla v roce {obec['kindergartenYear']} mateřská škola."
+    return f"Do mateřské školy v obci chodilo v roce {obec['kindergartenYear']} {count(obec['kindergartenChildren'])} dětí."
 
 
 def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
@@ -93,10 +114,14 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
             "id": "children", "title": "Děti ve věku MŠ (3–5) / ZŠ (6–14)",
             "value": None if obec["children3to5"] is None else f"{count(obec['children3to5'])} / {count(obec['children6to14'])}",
             "unit": "",
-            "detail": None if obec["children3to5"] is not None else "ČSÚ tento údaj zveřejňuje jen za obce s 1 000 a více obyvateli.",
-            "comparisons": [compare(f"Změna počtu dětí 0–14 let, 2019–{y}", "children0to14Change", "%", True)],
+            "detail": " ".join(filter(None, [
+                None if obec["children3to5"] is not None else "ČSÚ tento údaj zveřejňuje jen za obce s 1 000 a více obyvateli.",
+                kindergartenText(obec),
+            ])),
+            "comparisons": [compare("Podíl dětí 3–14 let (2021)", "schoolAgeShare", "%"),
+                            compare(f"Změna počtu dětí 0–14 let, 2019–{y}", "children0to14Change", "%", True)],
             "meaning": "Děti ve věku 3–5 let chodí do mateřské školy, děti ve věku 6–14 let do základní školy.",
-            "source": f"{CENSUS_SOURCE} (počty dětí); {MOS_SOURCE} (změna 2019–{y})",
+            "source": f"{CENSUS_SOURCE} (počty dětí); {MOS_SOURCE} (změna 2019–{y}, mateřské školy {obec['kindergartenYear']})",
         },
         {
             "id": "seniors", "title": "Senioři 65+", "value": obec["seniorsShare"], "unit": "%",

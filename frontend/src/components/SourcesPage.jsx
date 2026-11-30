@@ -1,5 +1,6 @@
 const REFERENCES = [
   ['Český statistický úřad. (2023). ', 'Projekce obyvatelstva České republiky – 2023–2100', ' (kód 130139-23).', 'https://csu.gov.cz/csu/czso/projekce-obyvatelstva-ceske-republiky-2023-2100'],
+  ['Gargulák, K. (2025, listopad 20). ', 'Dostupná data ke změnám ve školství – demografie, budoucí vývoj a možnosti spolupráce obcí', '.', 'https://www.smocr.cz/Shared/Clanky/15834/paq-research-dostupna-data-ke-skolstvi-ppt-20-11-2025.pdf'],
   ['Jirásek, P. (2025). Demografické prognózy jako nástroj pro územní plánování v ČR: metody, příklady a legislativa. ', 'Urbanismus a územní rozvoj, 28', '(2), 4–17.'],
   ['Šrámková, N. (2026). ', 'Plné třídy i prázdné lavice: Výzvy demografického vývoje pro české školství', ' [Resumé analýzy, Audit vzdělávacího systému 2025]. EDUin.', 'https://www.eduin.cz/app/uploads/2026/03/AUDIT_2025_demografie_resume.pdf'],
   ['World Health Organization. (2007). ', 'Global age-friendly cities: A guide', '.', 'https://www.who.int/publications/i/item/9789241547307'],
@@ -8,7 +9,7 @@ const REFERENCES = [
 ]
 
 const DATA = [
-  ['Databáze MOS – otevřená data (počet obyvatel, narození, stěhování, věk 0–14 a 65+, dokončené byty; 2015–2025)', 'https://csu.gov.cz/produkty/databaze-mos-otevrena-data'],
+  ['Databáze MOS – otevřená data (počet obyvatel, narození, stěhování, věk 0–14 a 65+, dokončené byty, mateřské školy; 2015–2025)', 'https://csu.gov.cz/produkty/databaze-mos-otevrena-data'],
   ['Výsledky Sčítání 2021 – otevřená data (věk obyvatel, stav k 26. 3. 2021)', 'https://csu.gov.cz/produkty/vysledky-scitani-2021-otevrena-data'],
 ]
 
