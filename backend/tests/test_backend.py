@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import data_updater
-from czech import bornSentence, changeSentence, children, plural
+from czech import bornSentence, changeSentence, children, num, plural, signed
 from expertRules import evaluateRules
 from indicators import buildCards, computeIndicators
 
@@ -170,6 +170,20 @@ def testPluralSentences():
     assert changeSentence("Počet obyvatel", -166) == "Počet obyvatel klesl o 166"
     assert changeSentence("Počet obyvatel", 12) == "Počet obyvatel vzrostl o 12"
     assert changeSentence("Počet obyvatel", 0) == "Počet obyvatel se nezměnil"
+
+
+def testMinusSign():
+    """Záporná čísla vždy se znakem minus U+2212, kladná se „+“."""
+    assert num(-1.9) == "\u22121,9" and num(-1500) == "\u22121 500"
+    assert signed(4.7) == "+4,7" and signed(-15.6) == "\u221215,6" and signed(0) == "0"
+
+
+def testSmallMunicipalityHintsAreSpecific():
+    hints = lambda **kw: next(a for a in adviceFor(population=500, age65=60, births=(5,) * 6, **kw) if a["id"] == "dataHints")["text"]
+    onlyChildren = hints(age0to14=(50, 60))
+    assert "Přibývá dětí do 15 let." in onlyChildren and "stěhují" not in onlyChildren
+    assert "Lidé se do obce spíš stěhují, než odcházejí." in hints(net=5)  # 10 ‰ ročně proti 1 ‰ v kraji
+    assert "Přibývá dětí" not in hints(net=5)
 
 
 def testMigrationSentence():

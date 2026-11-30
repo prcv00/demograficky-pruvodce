@@ -22,6 +22,8 @@ export const getMunicipality = (code) => getJson(`${DATA_URL}obec/${code}.json`)
 export function formatNumber(value, { unit = '', signed = false } = {}) {
   if (value === null || value === undefined) return '–'
   if (typeof value === 'string') return value
-  const text = value.toLocaleString('cs-CZ', { maximumFractionDigits: 1, signDisplay: signed ? 'exceptZero' : 'auto' })
+  const text = value
+    .toLocaleString('cs-CZ', { maximumFractionDigits: 1, signDisplay: signed ? 'exceptZero' : 'auto' })
+    .replace('-', '\u2212') // jednotně typografický znak minus (−), stejně jako backend (czech.num)
   return unit ? `${text} ${unit}` : text
 }

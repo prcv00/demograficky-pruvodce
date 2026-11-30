@@ -7,7 +7,7 @@ Pravidlo je funkce (obec, kraj, cr) -> rada | None; nové pravidlo stačí přip
 U malé obce se rady odvozené z procent a podílů nezobrazují samostatně (malá čísla kolísají): obec dostane
 upozornění, radu o spolupráci s okolními obcemi a jednu souhrnnou kartu se směry vývoje.
 """
-from czech import bornSentence, changeSentence, children, countWord, num, plural
+from czech import bornSentence, changeSentence, children, countWord, num, plural, signed
 
 # Autorská volba (zdroje práh nedávají): kdy je obec "malá" a čísla mohou výrazně kolísat.
 SMALL_POPULATION = 1000
@@ -18,27 +18,22 @@ ABOVE_REGION_FACTOR = 2
 # Počítá se s dětmi v mateřských školách v obci (Databáze MOS).
 SMALL_KINDERGARTEN = 48
 
-# Krátké směry vývoje pro souhrnnou kartu u malých obcí (bez procent)
+# Krátké směry vývoje pro souhrnnou kartu u malých obcí (bez procent); fastGrowth řeší growthHints
 HINTS = {
-    "childrenDeclining": "narozených dětí ubývá",
-    "schoolAgeChildren": "dětí ve věku školky a školy je víc než v kraji",
-    "smallKindergarten": "školka v obci je malá",
-    "fastGrowth": "přibývá dětí nebo nových obyvatel",
-    "infrastructureCatchUp": "za 10 let obyvatel přibylo výrazně víc než v kraji",
-    "populationDecline": "obyvatel ubývá rychleji než v kraji",
-    "aging": "obec je starší než kraj i Česko",
-    "agingSimilar": "obec stárne podobně jako kraj",
-    "dwellingsWithoutGrowth": "staví se víc bytů než v kraji, ale obyvatel ubývá",
+    "childrenDeclining": "Narozených dětí ubývá.",
+    "schoolAgeChildren": "Dětí ve věku školky a školy je víc než v kraji.",
+    "smallKindergarten": "Školka v obci je malá.",
+    "infrastructureCatchUp": "Za 10 let obyvatel přibylo výrazně víc než v kraji.",
+    "populationDecline": "Obyvatel ubývá rychleji než v kraji.",
+    "aging": "Obec je starší než kraj i Česko.",
+    "agingSimilar": "Obec stárne podobně jako kraj.",
+    "dwellingsWithoutGrowth": "Staví se víc bytů než v kraji, ale obyvatel ubývá.",
 }
 
 
 def advice(id: str, kind: str, title: str, reason: str, text: str = "", citation: str | None = None) -> dict:
     """kind: 'advice' (rada) | 'caution' (upozornění) | 'info' (bez doporučení) | 'hint' (souhrn u malé obce)"""
     return {"id": id, "kind": kind, "title": title, "reason": reason, "text": text, "citation": citation}
-
-
-def signed(value: float) -> str:
-    return ("+" if value > 0 else "−" if value < 0 else "") + num(abs(value))
 
 
 def inhabitants(n: float) -> str:
@@ -209,15 +204,26 @@ def smallMunicipalityAdvice(obec: dict) -> list[dict]:
     ]
 
 
-def hintsAdvice(results: list[dict]) -> list[dict]:
+def growthHints(obec: dict, kraj: dict) -> list[str]:
+    """Jen to, co pro obec skutečně platí, každé zvlášť."""
+    hints = []
+    if (obec["children0to14Change"] or 0) > 0:
+        hints.append("Přibývá dětí do 15 let.")
+    rate = obec["netMigrationRate"]
+    if rate is not None and rate > 0 and rate > kraj["netMigrationRate"]:
+        hints.append("Lidé se do obce spíš stěhují, než odcházejí.")
+    return hints
+
+
+def hintsAdvice(results: list[dict], obec: dict, kraj: dict) -> list[dict]:
     """Souhrnná karta pro malou obec: jen směry vývoje, bez procent."""
-    if not results:
+    hints = [HINTS[r["id"]] for r in results if r["id"] != "fastGrowth"] + growthHints(obec, kraj)
+    if not hints:
         return []
-    text = "; ".join(HINTS[r["id"]] for r in results)
     return [advice(
         "dataHints", "hint", "Data naznačují",
         "U malých čísel berte tyto směry jen orientačně:",
-        text[0].upper() + text[1:] + ".",
+        " ".join(hints),
         "Jirásek, 2025, s. 5",
     )]
 
@@ -225,5 +231,5 @@ def hintsAdvice(results: list[dict]) -> list[dict]:
 def evaluateRules(obec: dict, kraj: dict, cr: dict) -> list[dict]:
     results = [result for rule in RULES if (result := rule(obec, kraj, cr))]
     if isSmall(obec):
-        return smallMunicipalityAdvice(obec) + hintsAdvice(results)
+        return smallMunicipalityAdvice(obec) + hintsAdvice(results, obec, kraj)
     return results

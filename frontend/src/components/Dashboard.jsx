@@ -45,7 +45,7 @@ export default function Dashboard({ municipality: m }) {
         </div>
         <p className="text-xs text-faint">
           Zdroj: ČSÚ, Databáze MOS. Od roku 2021 ČSÚ počítá počet obyvatel podle výsledků Sčítání 2021 a starší roky zpětně
-          nepřepočítává, proto je v řadě v roce 2021 zlom.
+          nepřepočítává, proto je v řadě v roce 2021 zlom (<a href="https://csu.gov.cz/pocet_obyvatel_m" className="underline">ČSÚ, Počet obyvatel – metodika</a>).
         </p>
       </Section>
 

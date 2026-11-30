@@ -1,10 +1,18 @@
 """Česká čísla v automatických větách: formát a skloňování podle počtu."""
 
 
+MINUS = "\u2212"  # typografický znak minus (−), ne spojovník
+
+
 def num(value: float) -> str:
-    """12.0 -> '12', 12.5 -> '12,5', 1500 -> '1 500'"""
-    text = f"{value:,.1f}".replace(",", " ").replace(".", ",")
+    """12.0 -> '12', 12.5 -> '12,5', 1500 -> '1 500', -1.9 -> '−1,9'"""
+    text = f"{value:,.1f}".replace(",", " ").replace(".", ",").replace("-", MINUS)
     return text[:-2] if text.endswith(",0") else text
+
+
+def signed(value: float) -> str:
+    """Se znaménkem: 4.7 -> '+4,7', -1.9 -> '−1,9', 0 -> '0'"""
+    return ("+" if value > 0 else "") + num(value)
 
 
 def plural(n: float, one: str, few: str, many: str) -> str:

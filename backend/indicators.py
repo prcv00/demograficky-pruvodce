@@ -117,7 +117,7 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
             "source": f"{MOS_SOURCE}, {y - 5}–{y}",
         },
         {
-            "id": "children", "title": "Děti ve věku MŠ (3–5) / ZŠ (6–14)",
+            "id": "children", "title": f"Děti ve věku MŠ (3–5) / ZŠ (6–14), {CENSUS_YEAR}",
             "value": None if obec["children3to5"] is None else f"{count(obec['children3to5'])} / {count(obec['children6to14'])}",
             "unit": "",
             "detail": " ".join(filter(None, [
