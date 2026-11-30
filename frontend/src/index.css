@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-male: #2a78d6;
+  --color-female: #eb6834;
+  --color-critical: #d03b3b;
+  --color-warning: #fab219;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900;
+}
