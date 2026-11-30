@@ -4,22 +4,39 @@ Web, na kterém starosta vyhledá svou obec a uvidí několik vybraných demogra
 s krajem a ČR, krátký výklad a doporučení s odkazem na odborný zdroj. Praktický výstup semestrální práce
 (fáze 2), vychází z rešerše (fáze 1).
 
+Web: **https://prcv00.github.io/demograficky-pruvodce/**
+
 ## Spuštění
 
 ```bash
-# 1) data + backend
+# 1) data (jednou ročně, po vydání nových dat ČSÚ)
 cd backend
 pip install -r requirements.txt
-python data_updater.py          # stáhne data ČSÚ (~700 MB do data/raw) a vytvoří data/demography.db; poprvé ~5 min
-uvicorn main:app --reload       # API na http://localhost:8000 (dokumentace /docs)
+python data_updater.py          # stáhne data ČSÚ (~700 MB do data/raw) a vytvoří data/demography.db; ~5 min
+python export_static.py         # předpočítá JSON pro web do frontend/public/data (~50 MB); ~3 min
 
-# 2) frontend (druhý terminál)
-cd frontend
+# 2) web
+cd ../frontend
 npm install
-npm run dev                     # http://localhost:5173 (volání /api přesměruje na backend)
+npm run dev                     # http://localhost:5173/demograficky-pruvodce/
 ```
 
+Web nepotřebuje server: frontend čte předpočítané JSON soubory, proto běží i na GitHub Pages.
+Backend (FastAPI) slouží k výpočtům a pro vývoj: `uvicorn main:app --reload` (dokumentace API na /docs).
+
 Testy: `cd backend && pytest`
+
+## Nasazení na GitHub Pages
+
+Po exportu dat sestavte web a nahrajte složku `dist` do větve `gh-pages`:
+
+```bash
+cd frontend && npm run build
+git -C dist init -q -b gh-pages && git -C dist add -A && git -C dist commit -qm "Nasazení"
+git -C dist push -f https://github.com/prcv00/demograficky-pruvodce gh-pages
+```
+
+V nastavení repozitáře (Settings → Pages) musí být zdroj „Deploy from a branch“, větev `gh-pages`, složka `/ (root)`.
 
 ## Data (vše ČSÚ, za obce, aktuální číselník obcí)
 
@@ -41,6 +58,7 @@ Kraj a ČR se počítají součtem obcí ze stejných dat a roku (u Sčítání 
 | `backend/indicators.py` | výpočet ukazatelů (stejně pro obec, kraj i ČR) a karty pro web |
 | `backend/expertRules.py` | 4 pravidla s podmínkami vůči kraji / směru vývoje a citacemi |
 | `backend/main.py` | API: `GET /api/municipalities?q=`, `GET /api/municipality/{kod_obce}` |
+| `backend/export_static.py` | export odpovědí API do JSON pro statický web |
 | `frontend/src/components/` | vyhledávání, rady, karty ukazatelů, vývoj v čase, pyramida, stránka Zdroje |
 
 ## Rozšiřování

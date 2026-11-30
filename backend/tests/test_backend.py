@@ -120,3 +120,12 @@ def testMunicipalityDetail(client):
 
 def testUnknownMunicipality(client):
     assert client.get("/api/municipality/999999").status_code == 404
+
+
+def testStaticExport(client, tmp_path):
+    import json
+    from export_static import export
+
+    assert export(tmp_path) == 1
+    assert json.loads((tmp_path / "municipalities.json").read_text())[0]["key"] == "mala ves"
+    assert json.loads((tmp_path / "obec" / "111111.json").read_text()) == client.get("/api/municipality/111111").json()
