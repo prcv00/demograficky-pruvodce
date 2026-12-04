@@ -1,3 +1,5 @@
+import { Card, Typography } from 'antd'
+
 const REFERENCES = [
   ['Český statistický úřad. (2023). ', 'Projekce obyvatelstva České republiky – 2023–2100', ' (kód 130139-23).', 'https://csu.gov.cz/csu/czso/projekce-obyvatelstva-ceske-republiky-2023-2100'],
   ['Gargulák, K. (2025, listopad 20). ', 'Dostupná data ke změnám ve školství – demografie, budoucí vývoj a možnosti spolupráce obcí', '.', 'https://www.smocr.cz/Shared/Clanky/15834/paq-research-dostupna-data-ke-skolstvi-ppt-20-11-2025.pdf'],
@@ -16,26 +18,24 @@ const DATA = [
 
 export default function SourcesPage() {
   return (
-    <section className="max-w-3xl space-y-6">
-      <h2 className="text-2xl font-semibold">Zdroje</h2>
-      <ul className="space-y-3">
-        {REFERENCES.map(([before, italic, after, url]) => (
-          <li key={italic} className="pl-8 -indent-8">
-            {before}<i>{italic}</i>{after}{' '}
-            {url && <a href={url} className="break-all text-accent underline">{url}</a>}
-          </li>
-        ))}
-      </ul>
+    <Card variant="borderless" style={{ maxWidth: 860, margin: '24px 0 48px' }}>
+      <Typography.Title className="display" level={2} style={{ marginTop: 0 }}>Zdroje</Typography.Title>
+      {REFERENCES.map(([before, italic, after, url]) => (
+        <Typography.Paragraph key={italic} style={{ paddingLeft: 32, textIndent: -32 }}>
+          {before}<i>{italic}</i>{after}{' '}
+          {url && <a href={url} style={{ wordBreak: 'break-all' }}>{url}</a>}
+        </Typography.Paragraph>
+      ))}
 
-      <h3 className="text-lg font-semibold">Data: Český statistický úřad</h3>
-      <ul className="list-disc space-y-1 pl-5">
-        {DATA.map(([label, url]) => <li key={url}><a href={url} className="text-accent underline">{label}</a></li>)}
+      <Typography.Title level={4}>Data: Český statistický úřad</Typography.Title>
+      <ul>
+        {DATA.map(([label, url]) => <li key={url}><a href={url}>{label}</a></li>)}
       </ul>
-      <p className="text-sm text-muted">
+      <Typography.Paragraph type="secondary">
         Hodnoty za kraj a ČR jsou spočítané ze stejných dat a za stejný rok jako hodnoty obce. Údaje ze Sčítání 2021 se týkají
         obyvatel s obvyklým pobytem, ostatní údaje obyvatel s trvalým pobytem k 31. 12. Věk po jednotlivých letech (děti 3–5
         a 6–14 let) ČSÚ zveřejňuje jen za obce s 1 000 a více obyvateli. Od roku 2021 ČSÚ počítá počet obyvatel podle výsledků Sčítání 2021 a starší roky zpětně nepřepočítává, proto je v řadě počtu obyvatel v roce 2021 zlom.
-      </p>
-    </section>
+      </Typography.Paragraph>
+    </Card>
   )
 }

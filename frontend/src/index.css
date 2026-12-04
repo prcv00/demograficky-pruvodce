@@ -1,41 +1,26 @@
-@import "tailwindcss";
-
-/* Barvy podle významu; komponenty používají jen tyto názvy (bg-surface, text-muted, …) */
-@theme {
-  --color-page: #fafaf9;
-  --color-surface: #ffffff;
-  --color-ink: #1c1917;
-  --color-ink-soft: #44403c;
-  --color-muted: #78716c;
-  --color-faint: #a8a29e;
-  --color-line: #e7e5e4;
-  --color-hover: #f5f5f4;
-  --color-error: #b91c1c;
-  --color-accent: #2a78d6;
-  --color-male: #2a78d6;
-  --color-female: #eb6834;
-  --color-warning: #fab219;
-}
-
-/* Tmavý režim podle nastavení systému */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-page: #0d0d0d;
-    --color-surface: #1a1a19;
-    --color-ink: #f0efec;
-    --color-ink-soft: #dedcd5;
-    --color-muted: #c3c2b7;
-    --color-faint: #8f8e87;
-    --color-line: #34332f;
-    --color-hover: #262624;
-    --color-error: #f87171;
-    --color-accent: #3987e5;
-    --color-male: #3987e5;
-    --color-female: #d95926;
-  }
-}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
 
 body {
-  @apply bg-page text-ink;
+  margin: 0;
+}
+
+/* Tematické záhlaví: přechod barev, silueta obce dole (VillageSkyline) */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 214, 102, 0.35), transparent 30%),
+    linear-gradient(160deg, #0b3d66 0%, #14639b 55%, #2a8fb8 100%);
+}
+
+.display {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
 }

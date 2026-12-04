@@ -1,31 +1,36 @@
+import { HeartOutlined, HomeOutlined, HourglassOutlined, ReadOutlined, SmileOutlined, SwapOutlined, TeamOutlined } from '@ant-design/icons'
+import { Card, Flex, Typography } from 'antd'
 import { formatNumber } from '../api'
+import { useColors } from '../theme'
+import ComparisonBars from './ComparisonBars'
+import IconBadge from './IconBadge'
 
-const ROWS = [['municipality', 'Obec'], ['region', 'Kraj'], ['country', 'ČR']]
+const ICONS = {
+  population: TeamOutlined, births: SmileOutlined, children: ReadOutlined, seniors: HeartOutlined,
+  agingIndex: HourglassOutlined, migration: SwapOutlined, dwellings: HomeOutlined,
+}
+
+const small = { fontSize: 12, display: 'block' }
 
 export default function IndicatorCard({ card }) {
+  const { topic } = useColors()
+  const color = topic(card.id)
   return (
-    <article className="flex flex-col rounded-xl bg-surface p-4 shadow-sm">
-      <h3 className="text-sm text-muted">{card.title}</h3>
-      <div className="mt-1 text-3xl font-semibold tabular-nums">{formatNumber(card.value, { unit: card.unit })}</div>
-      {card.detail && <p className="text-xs text-muted">{card.detail}</p>}
+    <Card variant="borderless" style={{ height: '100%', borderTop: `4px solid ${color}` }} styles={{ body: { display: 'flex', flexDirection: 'column', height: '100%' } }}>
+      <Flex align="center" gap={12}>
+        <IconBadge icon={ICONS[card.id]} color={color} />
+        <Typography.Text type="secondary">{card.title}</Typography.Text>
+      </Flex>
+      <div style={{ fontSize: 34, fontWeight: 700, marginTop: 12, fontVariantNumeric: 'tabular-nums' }}>
+        {formatNumber(card.value, { unit: card.unit })}
+      </div>
+      {card.detail && <Typography.Text type="secondary" style={small}>{card.detail}</Typography.Text>}
 
-      {card.comparisons.map((c) => (
-        <table key={c.label} className="mt-3 w-full text-sm">
-          <caption className="text-left text-xs text-muted">{c.label}</caption>
-          <tbody>
-            {ROWS.map(([key, label]) => (
-              <tr key={key} className={key === 'municipality' ? 'font-semibold' : 'text-muted'}>
-                <td>{label}</td>
-                <td className="text-right tabular-nums">{formatNumber(c[key], { unit: c.unit, signed: c.signed })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ))}
+      {card.comparisons.map((c) => <ComparisonBars key={c.label} comparison={c} color={color} />)}
 
-      <p className="mt-3 text-sm text-ink-soft">{card.meaning}</p>
-      {card.note && <p className="mt-2 text-xs text-muted">Pozn.: {card.note}</p>}
-      <p className="mt-auto pt-3 text-xs text-faint">Zdroj: {card.source}</p>
-    </article>
+      <Typography.Paragraph style={{ marginTop: 16, marginBottom: 0 }}>{card.meaning}</Typography.Paragraph>
+      {card.note && <Typography.Text type="secondary" style={{ ...small, marginTop: 8 }}>Pozn.: {card.note}</Typography.Text>}
+      <Typography.Text type="secondary" style={{ ...small, marginTop: 'auto', paddingTop: 12, opacity: 0.8 }}>Zdroj: {card.source}</Typography.Text>
+    </Card>
   )
 }

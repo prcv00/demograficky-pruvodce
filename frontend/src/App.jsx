@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react'
+import { BarChartOutlined, BulbOutlined, SearchOutlined } from '@ant-design/icons'
+import { Alert, Card, Col, Layout, Row, Spin, Typography } from 'antd'
+import { useEffect, useRef, useState } from 'react'
 import { getMunicipality } from './api'
 import Dashboard from './components/Dashboard'
-import MunicipalitySearch from './components/MunicipalitySearch'
+import Hero from './components/Hero'
+import IconBadge from './components/IconBadge'
 import SourcesPage from './components/SourcesPage'
+import { useColors } from './theme'
 
-// Kontrastní obce z rešerše pro prezentaci
-const SHOWCASE = [
-  { code: '583413', name: 'Moravany', note: 'Brno-venkov · rychlý růst' },
-  { code: '538442', name: 'Líbeznice', note: 'Praha-východ · růst s plánováním' },
-  { code: '555215', name: 'Jáchymov', note: 'Karlovarský kraj · úbytek obyvatel' },
+const STEPS = [
+  [SearchOutlined, 'Vyhledejte svou obec', 'Data za všech 6 258 obcí z otevřených dat Českého statistického úřadu.'],
+  [BarChartOutlined, 'Porovnejte s krajem a Českem', 'Několik vybraných ukazatelů, ke každému srovnání a věta o tom, co znamená.'],
+  [BulbOutlined, 'Projděte doporučení', 'Co z čísel může plynout pro školy, služby a výstavbu – vždy s odkazem na zdroj.'],
 ]
 
 const usePage = () => {
@@ -21,46 +24,57 @@ const usePage = () => {
   return hash === '#zdroje' ? 'sources' : 'dashboard'
 }
 
+function Intro() {
+  const { token } = useColors()
+  return (
+    <Row gutter={[16, 16]} style={{ padding: '8px 0 48px' }}>
+      {STEPS.map(([icon, title, text], i) => (
+        <Col key={title} xs={24} md={8}>
+          <Card variant="borderless" style={{ height: '100%' }}>
+            <IconBadge icon={icon} color={token.colorPrimary} size={48} />
+            <Typography.Title level={4} style={{ marginTop: 16 }}>{i + 1}. {title}</Typography.Title>
+            <Typography.Text type="secondary">{text}</Typography.Text>
+          </Card>
+        </Col>
+      ))}
+    </Row>
+  )
+}
+
 export default function App() {
   const page = usePage()
   const [municipality, setMunicipality] = useState(null)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const contentRef = useRef(null)
 
   const loadMunicipality = (code) => {
     setError(null)
+    setLoading(true)
     window.location.hash = ''
-    getMunicipality(code).then(setMunicipality).catch((e) => setError(e.message))
+    getMunicipality(code)
+      .then((data) => {
+        setMunicipality(data)
+        contentRef.current?.scrollIntoView({ behavior: 'smooth' })
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false))
   }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <header className="space-y-4">
-        <nav className="flex items-baseline justify-between gap-4">
-          <a href="#" className="text-3xl font-bold">Demografický průvodce starosty</a>
-          <a href={page === 'sources' ? '#' : '#zdroje'} className="text-sm text-accent underline">
-            {page === 'sources' ? 'Zpět na průvodce' : 'Zdroje'}
-          </a>
-        </nav>
-        {page === 'dashboard' && (
-          <>
-            <p className="max-w-2xl text-muted">
-              Několik podstatných čísel o obyvatelích vaší obce, srovnání s krajem a s Českem a co z nich může plynout pro plánování.
-            </p>
-            <MunicipalitySearch onSelect={loadMunicipality} />
-            <div className="flex flex-wrap gap-2 text-sm">
-              <span className="self-center text-muted">Ukázkové obce:</span>
-              {SHOWCASE.map((s) => (
-                <button key={s.code} onClick={() => loadMunicipality(s.code)} className="rounded-full border border-line bg-surface px-3 py-1 hover:bg-hover">
-                  {s.name} <span className="text-muted">· {s.note}</span>
-                </button>
-              ))}
-            </div>
-            {error && <p className="text-error">{error}</p>}
-          </>
-        )}
-      </header>
-
-      {page === 'sources' ? <SourcesPage /> : municipality && <Dashboard municipality={municipality} />}
-    </main>
+    <Layout style={{ minHeight: '100vh' }}>
+      <Hero page={page} onSelect={loadMunicipality} />
+      <Layout.Content className="page" style={{ width: '100%', boxSizing: 'border-box' }} ref={contentRef}>
+        {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+        <Spin spinning={loading}>
+          {page === 'sources' ? <SourcesPage /> : municipality ? <Dashboard municipality={municipality} /> : <Intro />}
+        </Spin>
+      </Layout.Content>
+      <Layout.Footer style={{ textAlign: 'center' }}>
+        <Typography.Text type="secondary">
+          Demografický průvodce starosty · semestrální práce, VŠE FIS 2026 · Data: Český statistický úřad · <a href="#zdroje">Zdroje</a>
+        </Typography.Text>
+      </Layout.Footer>
+    </Layout>
   )
 }
