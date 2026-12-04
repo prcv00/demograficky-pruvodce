@@ -25,6 +25,11 @@ body {
   opacity: 0.45;
 }
 
+/* Karty jsou poloprůhledné (theme.js); rozmazání pozadí pod nimi drží text čitelný */
+.ant-card {
+  backdrop-filter: blur(10px);
+}
+
 /* Text přímo na modrém pozadí (nadpisy sekcí, poznámky, zápatí) – jen přímí potomci, karty uvnitř zůstávají beze změny */
 .on-backdrop > .ant-typography,
 .ant-typography.on-backdrop {

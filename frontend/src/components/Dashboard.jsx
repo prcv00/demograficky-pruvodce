@@ -23,7 +23,6 @@ const Source = ({ children }) => <Text type="secondary" className="on-backdrop" 
 
 // Barevný pruh se jménem obce a třemi hlavními čísly (z karet ukazatelů)
 function MunicipalityBanner({ m }) {
-  const { token } = useColors()
   const card = (id) => m.cards.find((c) => c.id === id)
   const change = card('population').comparisons[0]
   const stats = [
@@ -32,7 +31,7 @@ function MunicipalityBanner({ m }) {
     ['Index stáří', formatNumber(card('agingIndex').value)],
   ]
   return (
-    <Card variant="borderless" style={{ background: `linear-gradient(120deg, ${token.colorPrimaryBg}, ${token.colorBgContainer})` }}>
+    <Card variant="borderless">
       <Row gutter={[24, 16]} align="middle">
         <Col xs={24} md={10}>
           <Title className="display" level={2} style={{ margin: 0, fontSize: 40 }}>{m.name}</Title>

@@ -46,6 +46,8 @@ export const antTheme = (isDark) => ({
     borderRadius: 0, // ostré hrany všude (odvozené poloměry LG, SM, XS jsou pak také 0)
     fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
   },
+  // Poloprůhledné karty, aby prosvítalo pozadí se siluetou obce (rozmazání v index.css)
+  components: { Card: { colorBgContainer: isDark ? 'rgba(20, 20, 20, 0.72)' : 'rgba(255, 255, 255, 0.8)' } },
 })
 
 export function useColors() {
