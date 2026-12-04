@@ -20,7 +20,7 @@ export default function TrendChart({ data, dataKey, label, type, color, breakYea
             label={{ value: 'Sčítání 2021', position: 'insideTopLeft', fill: token.colorTextSecondary, fontSize: 11 }} />
         )}
         {type === 'bar'
-          ? <Bar dataKey={dataKey} fill={color} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+          ? <Bar dataKey={dataKey} fill={color} isAnimationActive={false} />
           : <Line dataKey={dataKey} stroke={color} strokeWidth={2.5} dot={{ r: 4, fill: color }} isAnimationActive={false} />}
       </Chart>
     </ResponsiveContainer>

@@ -66,7 +66,7 @@ poznámku a v grafu počtu obyvatel vyznačuje zlom v roce 2021.
 | `backend/main.py` | API: `GET /api/municipalities?q=`, `GET /api/municipality/{kod_obce}` |
 | `backend/export_static.py` | export odpovědí API do JSON pro statický web |
 | `frontend/src/components/` | záhlaví se siluetou obce, vyhledávání, rady, karty ukazatelů, vývoj v čase, pyramida, stránka Zdroje (Ant Design + Recharts) |
-| `frontend/src/theme.js` | vzhled na jednom místě: téma Ant Design, barvy témat (světlý / tmavý režim), styl grafů |
+| `frontend/src/theme.js` | vzhled na jednom místě: téma Ant Design (ostré hrany), přepínač světlý / tmavý režim, barvy témat, styl grafů |
 
 ## Rozšiřování
 

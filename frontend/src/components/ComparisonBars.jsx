@@ -22,10 +22,10 @@ export default function ComparisonBars({ comparison: c, color }) {
         return (
           <div key={key} style={{ display: 'grid', gridTemplateColumns: '40px 1fr 72px', alignItems: 'center', gap: 8, marginTop: 4 }}>
             <span style={{ fontSize: 13, fontWeight: isObec ? 600 : 400, color: isObec ? token.colorText : token.colorTextSecondary }}>{label}</span>
-            <div style={{ position: 'relative', height: 10, borderRadius: 5, background: token.colorFillQuaternary }}>
+            <div style={{ position: 'relative', height: 10, background: token.colorFillQuaternary }}>
               {diverging && <div style={{ position: 'absolute', left: '50%', top: -2, bottom: -2, width: 1, background: token.colorBorder }} />}
               <div style={{
-                position: 'absolute', left: `${left}%`, width: `${share}%`, height: '100%', borderRadius: 5,
+                position: 'absolute', left: `${left}%`, width: `${share}%`, height: '100%',
                 background: isObec ? color : token.colorTextQuaternary,
               }} />
             </div>

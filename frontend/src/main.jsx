@@ -4,16 +4,18 @@ import { App as AntApp, ConfigProvider } from 'antd'
 import csCZ from 'antd/locale/cs_CZ'
 import './index.css'
 import App from './App.jsx'
-import { antTheme, useDarkMode } from './theme'
+import { antTheme, ThemeModeContext, useThemeMode } from './theme'
 
 function Root() {
-  const isDark = useDarkMode()
+  const mode = useThemeMode()
   return (
-    <ConfigProvider locale={csCZ} theme={antTheme(isDark)}>
-      <AntApp>
-        <App />
-      </AntApp>
-    </ConfigProvider>
+    <ThemeModeContext.Provider value={mode}>
+      <ConfigProvider locale={csCZ} theme={antTheme(mode.isDark)}>
+        <AntApp>
+          <App />
+        </AntApp>
+      </ConfigProvider>
+    </ThemeModeContext.Provider>
   )
 }
 

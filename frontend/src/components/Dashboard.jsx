@@ -11,7 +11,7 @@ const { Title, Text, Paragraph } = Typography
 
 function Section({ icon: Icon, title, note, children }) {
   return (
-    <section style={{ marginTop: 40 }}>
+    <section className="on-backdrop" style={{ marginTop: 40 }}>
       <Title level={3} style={{ marginBottom: note ? 0 : 16 }}><Icon style={{ marginRight: 10, opacity: 0.6 }} />{title}</Title>
       {note && <Paragraph type="secondary" style={{ marginBottom: 16 }}>{note}</Paragraph>}
       {children}
@@ -19,7 +19,7 @@ function Section({ icon: Icon, title, note, children }) {
   )
 }
 
-const Source = ({ children }) => <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 8 }}>{children}</Text>
+const Source = ({ children }) => <Text type="secondary" className="on-backdrop" style={{ display: 'block', fontSize: 12, marginTop: 8 }}>{children}</Text>
 
 // Barevný pruh se jménem obce a třemi hlavními čísly (z karet ukazatelů)
 function MunicipalityBanner({ m }) {

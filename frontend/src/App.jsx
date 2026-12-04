@@ -6,6 +6,7 @@ import Dashboard from './components/Dashboard'
 import Hero from './components/Hero'
 import IconBadge from './components/IconBadge'
 import SourcesPage from './components/SourcesPage'
+import VillageSkyline from './components/VillageSkyline'
 import { useColors } from './theme'
 
 const STEPS = [
@@ -62,15 +63,16 @@ export default function App() {
   }
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout style={{ minHeight: '100vh', background: 'transparent' }}>
+      <VillageSkyline />
       <Hero page={page} onSelect={loadMunicipality} />
-      <Layout.Content className="page" style={{ width: '100%', boxSizing: 'border-box' }} ref={contentRef}>
+      <Layout.Content className="page" style={{ width: '100%', boxSizing: 'border-box', position: 'relative' }} ref={contentRef}>
         {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
         <Spin spinning={loading}>
           {page === 'sources' ? <SourcesPage /> : municipality ? <Dashboard municipality={municipality} /> : <Intro />}
         </Spin>
       </Layout.Content>
-      <Layout.Footer style={{ textAlign: 'center' }}>
+      <Layout.Footer className="on-backdrop" style={{ textAlign: 'center', background: 'transparent', position: 'relative', paddingTop: 120 }}>
         <Typography.Text type="secondary">
           Demografický průvodce starosty · semestrální práce, VŠE FIS 2026 · Data: Český statistický úřad · <a href="#zdroje">Zdroje</a>
         </Typography.Text>

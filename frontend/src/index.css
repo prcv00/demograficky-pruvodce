@@ -4,14 +4,42 @@ body {
   margin: 0;
 }
 
-/* Tematické záhlaví: přechod barev, silueta obce dole (VillageSkyline) */
-.hero {
-  position: relative;
-  overflow: hidden;
-  color: #fff;
+/* Pozadí celé stránky (VillageSkyline): přechod barev se sluncem, silueta obce dole */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background:
-    radial-gradient(circle at 85% 15%, rgba(255, 214, 102, 0.35), transparent 30%),
-    linear-gradient(160deg, #0b3d66 0%, #14639b 55%, #2a8fb8 100%);
+    radial-gradient(circle at 85% 12%, rgba(255, 214, 102, 0.35), transparent 28%),
+    linear-gradient(170deg, #0b3d66 0%, #14639b 55%, #2a8fb8 100%);
+}
+
+.backdrop.dark {
+  background:
+    radial-gradient(circle at 85% 12%, rgba(255, 236, 179, 0.16), transparent 22%),
+    linear-gradient(170deg, #050f1c 0%, #0a2742 60%, #123b5c 100%);
+}
+
+.backdrop.dark svg {
+  opacity: 0.45;
+}
+
+/* Text přímo na modrém pozadí (nadpisy sekcí, poznámky, zápatí) – jen přímí potomci, karty uvnitř zůstávají beze změny */
+.on-backdrop > .ant-typography,
+.ant-typography.on-backdrop {
+  color: #fff;
+}
+
+.on-backdrop > .ant-typography-secondary,
+.ant-typography-secondary.on-backdrop {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.on-backdrop > .ant-typography a,
+.ant-typography.on-backdrop a {
+  color: #fff;
+  text-decoration: underline;
 }
 
 .display {

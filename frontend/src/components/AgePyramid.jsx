@@ -18,8 +18,8 @@ export default function AgePyramid({ pyramid }) {
         <YAxis type="category" dataKey="ageGroup" width={52} tick={axisTick} />
         <Tooltip formatter={formatAbs} {...tooltip} />
         <Legend formatter={(name) => <span style={{ color: token.colorText }}>{name}</span>} />
-        <Bar dataKey="male" name="Muži" stackId="pyramid" fill={male} radius={[4, 0, 0, 4]} isAnimationActive={false} />
-        <Bar dataKey="female" name="Ženy" stackId="pyramid" fill={female} radius={[0, 4, 4, 0]} isAnimationActive={false} />
+        <Bar dataKey="male" name="Muži" stackId="pyramid" fill={male} isAnimationActive={false} />
+        <Bar dataKey="female" name="Ženy" stackId="pyramid" fill={female} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   )
