@@ -100,6 +100,11 @@ body {
     margin-top: 16px !important;
   }
 
+  .ant-card,
+  .dashboard section:has(.steps) {
+    break-inside: avoid;
+  }
+
   .ant-card {
     backdrop-filter: none;
     border: 1px solid #ddd;

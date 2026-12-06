@@ -45,7 +45,7 @@ function MunicipalityBanner({ m }) {
         </Col>
         {stats.map(([title, value]) => (
           <Col key={title} xs={8} md={Math.floor(14 / 3)}>
-            <Statistic title={title} value={value} valueStyle={{ fontWeight: 700 }} />
+            <Statistic title={title} value={value} valueStyle={{ fontWeight: 700, whiteSpace: 'nowrap', fontSize: 'clamp(18px, 5vw, 24px)' }} />
           </Col>
         ))}
       </Row>
@@ -62,7 +62,7 @@ export default function Dashboard({ municipality: m }) {
       <MunicipalityBanner m={m} />
 
       <Section icon={DashboardOutlined} title="Obec v jednom pohledu">
-        <Glance tiles={m.glance} />
+        <Glance tiles={m.glance} isSmall={m.advice.some((a) => a.id === 'smallMunicipality')} />
       </Section>
 
       <Section icon={BulbOutlined} title="Co z dat vyplývá">

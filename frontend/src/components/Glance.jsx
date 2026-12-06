@@ -1,5 +1,5 @@
 import { ArrowDownOutlined, ArrowUpOutlined, HeartOutlined, HomeOutlined, MinusOutlined, SmileOutlined, SwapOutlined } from '@ant-design/icons'
-import { Card, Col, Flex, Row, Typography } from 'antd'
+import { Alert, Card, Col, Flex, Row, Typography } from 'antd'
 import { formatNumber } from '../api'
 import { useColors } from '../theme'
 import IconBadge from './IconBadge'
@@ -7,10 +7,14 @@ import IconBadge from './IconBadge'
 const ICONS = { births: SmileOutlined, seniors: HeartOutlined, migration: SwapOutlined, dwellings: HomeOutlined }
 const ARROWS = { up: ArrowUpOutlined, down: ArrowDownOutlined, flat: MinusOutlined }
 
-// Obec v jednom pohledu: čtyři hlavní témata, šipka a krátký výrok (počítá backend, indicators.buildGlance)
-export default function Glance({ tiles }) {
+// Obec v jednom pohledu: čtyři hlavní témata, šipka a krátký výrok (počítá backend, indicators.buildGlance).
+// isSmall: u malé obce upozornění, že jde o malá čísla (stejné pravidlo jako rady, expertRules.isSmall)
+export default function Glance({ tiles, isSmall }) {
   const { topic } = useColors()
   return (
+    <>
+    {isSmall && <Alert type="warning" showIcon style={{ marginBottom: 16 }}
+      message="Malá čísla – šipky a srovnání berte jen orientačně, z roku na rok mohou výrazně kolísat (Jirásek, 2025, s. 5)." />}
     <Row gutter={[16, 16]} className="glance">
       {tiles.map((t) => {
         const color = topic(t.id)
@@ -23,9 +27,9 @@ export default function Glance({ tiles }) {
                 <IconBadge icon={ICONS[t.id]} color={color} size={36} />
                 <Typography.Text strong>{t.title}</Typography.Text>
               </Flex>
-              <Flex align="baseline" gap={8} style={{ marginTop: 12, color }}>
-                {Arrow && <Arrow style={{ fontSize: 26 }} />}
-                <span style={{ fontSize: 32, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{format(t.municipality)}</span>
+              <Flex align="baseline" gap={6} style={{ marginTop: 12, color, whiteSpace: 'nowrap' }}>
+                {Arrow && <Arrow style={{ fontSize: 'clamp(18px, 5vw, 26px)' }} />}
+                <span style={{ fontSize: 'clamp(22px, 6vw, 32px)', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{format(t.municipality)}</span>
               </Flex>
               <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>{t.description}</Typography.Text>
               {t.verdict && <Typography.Text strong style={{ display: 'block', marginTop: 8 }}>{t.verdict}</Typography.Text>}
@@ -35,5 +39,6 @@ export default function Glance({ tiles }) {
         )
       })}
     </Row>
+    </>
   )
 }
