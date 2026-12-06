@@ -90,7 +90,7 @@ def kindergartenText(obec: dict) -> str | None:
     if not obec["kindergartens"]:
         return f"V obci nebyla v roce {obec['kindergartenYear']} mateřská škola."
     n = obec["kindergartenChildren"]
-    return f"Do mateřské školy v obci chodil{plural(n, 'o', 'y', 'o')} v roce {obec['kindergartenYear']} {children(n)}."
+    return f"V roce {obec['kindergartenYear']} chodil{plural(n, 'o', 'y', 'o')} do mateřské školy v obci {children(n)}."
 
 
 def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:

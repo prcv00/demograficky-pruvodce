@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 import data_updater
 from czech import bornSentence, changeSentence, children, num, plural, signed
 from expertRules import evaluateRules
-from indicators import buildCards, buildGlance, computeIndicators, glanceVerdict
+from indicators import buildCards, buildGlance, computeIndicators, glanceVerdict, kindergartenText
 
 
 def makeYearly(population=1000, growth=0, births=(10, 10, 10, 10, 10, 10), net=0, age0to14=(150, 150),
@@ -116,6 +116,13 @@ def testSmallMunicipalityCaution():
 def testSchoolAgeChildrenAboveRegion():
     many = {"census_population": 1000, "census_age_80_plus": 40, "census_age_3_5": 60, "census_age_6_14": 150}
     assert "schoolAgeChildren" in adviceIds(age65=100, census=many)
+
+
+def testKindergartenText():
+    """Rok a počet dětí nestojí vedle sebe („v roce 2024 52 dětí“)."""
+    obec = computeIndicators(makeYearly(kindergarten=(1, 52)))
+    assert kindergartenText(obec) == "V roce 2024 chodilo do mateřské školy v obci 52 dětí."
+    assert kindergartenText(computeIndicators(makeYearly(kindergarten=(1, 3)))) == "V roce 2024 chodily do mateřské školy v obci 3 děti."
 
 
 def testSmallKindergarten():

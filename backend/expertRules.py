@@ -80,7 +80,7 @@ def smallKindergartenRule(obec: dict, kraj: dict, cr: dict) -> dict | None:
         return None
     return advice(
         "smallKindergarten", "advice", "Malá školka je citlivá na každé dítě",
-        f"Do mateřské školy v obci chodil{plural(n, 'o', 'y', 'o')} v roce {obec['kindergartenYear']} {children(n)} "
+        f"V roce {obec['kindergartenYear']} chodil{plural(n, 'o', 'y', 'o')} do mateřské školy v obci {children(n)} "
         "– zhruba jedna až dvě třídy.",
         "U takto malých školek může pár dětí navíc znamenat přístavbu a pár dětí méně dotování poloprázdného provozu "
         "nebo v krajním případě zavření školky. Plánujte podle počtu dětí narozených v obci za poslední tři roky.",
@@ -113,7 +113,7 @@ def infrastructureCatchUpRule(obec: dict, kraj: dict, cr: dict) -> dict | None:
     if change is None or change <= 0 or change < ABOVE_REGION_FACTOR * regionChange:
         return None
     return advice(
-        "infrastructureCatchUp", "advice", "Vybavenost musí držet krok s výstavbou",
+        "infrastructureCatchUp", "advice", "Drží vybavenost krok s růstem obce?",
         f"Za 10 let obyvatel přibylo o {num(change)} % (kraj: {signed(regionChange)} %).",
         "Prověřte, zda škola, školka, silnice, voda a čistírna odpadních vod stačí pro nové obyvatele – dohánět vybavenost "
         "dodatečně stojí obec nemalé peníze. Líbeznice znaly odhad počtu obyvatel dřív, než povolily výstavbu, a vyhradily "
@@ -153,7 +153,7 @@ def agingRule(obec: dict, kraj: dict, cr: dict) -> dict | None:
         # Nad krajem, ale ne zároveň nad ČR: rozdíl je malý, doporučení nezobrazujeme.
         return advice("agingSimilar", "info", "Obec stárne podobně jako kraj", " ".join(reasons))
     return advice(
-        "aging", "advice", "Obec stárne rychleji než kraj", " ".join(reasons),
+        "aging", "advice", "Obec je starší než kraj i Česko", " ".join(reasons),
         "Zaměřte se na oblasti, které obec přímo ovlivní: dopravu, bydlení, venkovní prostory a komunitní podporu. "
         "Nejrychleji přibývá lidí nad 80 let.",
         "World Health Organization, 2007, s. 1; Český statistický úřad, 2023, s. 16",

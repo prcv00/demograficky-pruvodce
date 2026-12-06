@@ -24,16 +24,17 @@ export default function IndicatorCard({ card }) {
       <div style={{ fontSize: 34, fontWeight: 700, marginTop: 12, fontVariantNumeric: 'tabular-nums' }}>
         {formatNumber(card.value, { unit: card.unit })}
       </div>
+      {card.value === null && card.detail && <Typography.Text type="secondary" style={small}>{card.detail}</Typography.Text>}
       <ComparisonBars comparison={card.comparisons[0]} color={color} />
       <Typography.Paragraph style={{ marginTop: 16, marginBottom: 0 }}>{card.meaning}</Typography.Paragraph>
 
-      {(card.detail || card.note || card.comparisons.length > 1) && (
+      {((card.detail && card.value !== null) || card.note || card.comparisons.length > 1) && (
         <Collapse ghost size="small" style={{ margin: '8px -8px 0' }} items={[{
           key: 'more',
           label: <Typography.Text type="secondary" style={{ fontSize: 13 }}>Podrobnosti</Typography.Text>,
           children: (
             <>
-              {card.detail && <Typography.Text type="secondary" style={small}>{card.detail}</Typography.Text>}
+              {card.detail && card.value !== null && <Typography.Text type="secondary" style={small}>{card.detail}</Typography.Text>}
               {card.comparisons.slice(1).map((c) => <ComparisonBars key={c.label} comparison={c} color={color} />)}
               {card.note && <Typography.Text type="secondary" style={{ ...small, marginTop: 8 }}>Pozn.: {card.note}</Typography.Text>}
             </>

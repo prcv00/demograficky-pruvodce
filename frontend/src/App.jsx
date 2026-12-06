@@ -81,7 +81,7 @@ export default function App() {
       <Layout.Content className="page" style={{ width: '100%', boxSizing: 'border-box', position: 'relative' }} ref={contentRef}>
         {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
         <Spin spinning={loading}>
-          {page === 'sources' ? <SourcesPage /> : municipality ? <Dashboard municipality={municipality} /> : <Intro onSelect={loadMunicipality} />}
+          {page === 'sources' ? <SourcesPage /> : municipality ? <Dashboard key={municipality.code} municipality={municipality} /> : <Intro onSelect={loadMunicipality} />}
         </Spin>
       </Layout.Content>
       <Layout.Footer className="on-backdrop" style={{ textAlign: 'center', background: 'transparent', position: 'relative', paddingTop: 120 }}>

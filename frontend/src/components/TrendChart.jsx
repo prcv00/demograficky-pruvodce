@@ -13,7 +13,7 @@ export default function TrendChart({ data, dataKey, label, type, color, breakYea
       <Chart data={data} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={gridStroke} />
         <XAxis dataKey="year" tick={axisTick} />
-        <YAxis tick={axisTick} tickFormatter={formatNumber} width={56} domain={type === 'bar' ? [0, 'auto'] : ['auto', 'auto']} />
+        <YAxis tick={axisTick} tickFormatter={formatNumber} allowDecimals={false} width={56} domain={type === 'bar' ? [0, 'auto'] : ['auto', 'auto']} />
         <Tooltip formatter={(value) => [formatNumber(value), label]} {...tooltip} />
         {breakYear && (
           <ReferenceLine x={breakYear} stroke={token.colorTextSecondary} strokeDasharray="4 4"
