@@ -1,4 +1,4 @@
-import { BulbOutlined, CheckSquareOutlined, DashboardOutlined, EnvironmentOutlined, LineChartOutlined, LinkOutlined, PieChartOutlined, PrinterOutlined, TableOutlined } from '@ant-design/icons'
+import { EnvironmentOutlined, PrinterOutlined } from '@ant-design/icons'
 import { Button, Card, Col, Flex, Row, Statistic, Typography } from 'antd'
 import { formatNumber } from '../api'
 import { useColors } from '../theme'
@@ -11,10 +11,10 @@ import TrendChart from './TrendChart'
 
 const { Title, Text, Paragraph } = Typography
 
-function Section({ icon: Icon, title, note, print = true, children }) {
+function Section({ title, note, print = true, children }) {
   return (
     <section className={print ? 'on-backdrop' : 'on-backdrop no-print'} style={{ marginTop: 40 }}>
-      <Title level={3} style={{ marginBottom: note ? 0 : 16 }}><Icon style={{ marginRight: 10, opacity: 0.6 }} />{title}</Title>
+      <Title level={3} style={{ marginBottom: note ? 0 : 16 }}>{title}</Title>
       {note && <Paragraph type="secondary" style={{ marginBottom: 16 }}>{note}</Paragraph>}
       {children}
     </section>
@@ -61,25 +61,25 @@ export default function Dashboard({ municipality: m }) {
       <div className="print-only">Demografický průvodce starosty · Karta obce</div>
       <MunicipalityBanner m={m} />
 
-      <Section icon={DashboardOutlined} title="Obec v jednom pohledu">
+      <Section title="Obec v jednom pohledu">
         <Glance tiles={m.glance} isSmall={m.advice.some((a) => a.id === 'smallMunicipality')} />
       </Section>
 
-      <Section icon={BulbOutlined} title="Co z dat vyplývá">
+      <Section title="Co z dat vyplývá">
         <AdviceCards advice={m.advice} />
       </Section>
 
-      <Section icon={TableOutlined} title="Vybrané ukazatele" print={false} note="Každý ukazatel srovnává obec s krajem a s celou ČR.">
+      <Section title="Vybrané ukazatele" print={false} note="Každý ukazatel srovnává obec s krajem a s celou ČR.">
         <Row gutter={[16, 16]}>
           {m.cards.map((card) => <Col key={card.id} xs={24} sm={12} lg={8}><IndicatorCard card={card} /></Col>)}
         </Row>
       </Section>
 
-      <Section icon={CheckSquareOutlined} title="4 kroky pro každou obec" note="Doporučení odborných zdrojů, která platí bez ohledu na čísla vaší obce.">
+      <Section title="4 kroky pro každou obec" note="Doporučení odborných zdrojů, která platí bez ohledu na čísla vaší obce.">
         <FourSteps />
       </Section>
 
-      <Section icon={LineChartOutlined} title="Vývoj posledních let" print={false} note={`Skutečné údaje ${firstYear}–${m.year}, ne předpověď. Předpovědi pro jednotlivé obce jsou málo spolehlivé.`}>
+      <Section title="Vývoj posledních let" print={false} note={`Skutečné údaje ${firstYear}–${m.year}, ne předpověď. Předpovědi pro jednotlivé obce jsou málo spolehlivé.`}>
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
             <Card variant="borderless" title="Počet obyvatel k 31. 12.">
@@ -98,12 +98,12 @@ export default function Dashboard({ municipality: m }) {
         </Source>
       </Section>
 
-      <Section icon={PieChartOutlined} title="Věková pyramida" print={false} note="Stav při Sčítání 2021 (obyvatelé s obvyklým pobytem).">
+      <Section title="Věková pyramida" print={false} note="Stav při Sčítání 2021 (obyvatelé s obvyklým pobytem).">
         <Card variant="borderless" title="Počet obyvatel podle věku a pohlaví"><AgePyramid pyramid={m.pyramid} /></Card>
         <Source>Zdroj: ČSÚ, Sčítání 2021</Source>
       </Section>
 
-      <Section icon={LinkOutlined} title="Kde hledat víc" print={false}>
+      <Section title="Kde hledat víc" print={false}>
         <Card variant="borderless">
           <Flex vertical gap={8}>
             <Text>Podrobnější data za obce najdete v <a href="https://datapaq.cz">DataPAQ</a> – tento web je výběr a výklad, ne náhrada.</Text>

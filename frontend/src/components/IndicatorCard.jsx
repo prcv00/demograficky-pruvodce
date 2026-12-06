@@ -1,14 +1,7 @@
-import { HeartOutlined, HomeOutlined, HourglassOutlined, ReadOutlined, SmileOutlined, SwapOutlined, TeamOutlined } from '@ant-design/icons'
-import { Card, Collapse, Flex, Typography } from 'antd'
+import { Card, Collapse, Typography } from 'antd'
 import { formatNumber } from '../api'
 import { useColors } from '../theme'
 import ComparisonBars from './ComparisonBars'
-import IconBadge from './IconBadge'
-
-const ICONS = {
-  population: TeamOutlined, births: SmileOutlined, children: ReadOutlined, seniors: HeartOutlined,
-  agingIndex: HourglassOutlined, migration: SwapOutlined, dwellings: HomeOutlined,
-}
 
 const small = { fontSize: 12, display: 'block' }
 
@@ -17,11 +10,8 @@ export default function IndicatorCard({ card }) {
   const color = topic(card.id)
   return (
     <Card variant="borderless" style={{ height: '100%', borderTop: `4px solid ${color}` }} styles={{ body: { display: 'flex', flexDirection: 'column', height: '100%' } }}>
-      <Flex align="center" gap={12}>
-        <IconBadge icon={ICONS[card.id]} color={color} />
-        <Typography.Text type="secondary">{card.title}</Typography.Text>
-      </Flex>
-      <div style={{ fontSize: 34, fontWeight: 700, marginTop: 12, fontVariantNumeric: 'tabular-nums' }}>
+      <Typography.Text type="secondary">{card.title}</Typography.Text>
+      <div style={{ fontSize: 34, fontWeight: 700, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
         {formatNumber(card.value, { unit: card.unit })}
       </div>
       <ComparisonBars comparison={card.comparisons[0]} color={color} />
