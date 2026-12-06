@@ -36,6 +36,13 @@ export default function SourcesPage() {
         obyvatel s obvyklým pobytem, ostatní údaje obyvatel s trvalým pobytem k 31. 12. Věk po jednotlivých letech (děti 3–5
         a 6–14 let) ČSÚ zveřejňuje jen za obce s 1 000 a více obyvateli. Od roku 2021 ČSÚ počítá počet obyvatel podle výsledků Sčítání 2021 a starší roky zpětně nepřepočítává, proto je v řadě počtu obyvatel v roce 2021 zlom.
       </Typography.Paragraph>
+
+      <Typography.Title level={4}>Využití umělé inteligence</Typography.Title>
+      <Typography.Paragraph type="secondary">
+        Web vznikl s využitím nástroje umělé inteligence Claude Code (Anthropic), a to pro programování, zpracování dat
+        a formulaci textů podle pokynů autora. Výběr ukazatelů, doporučení a jejich zdroje vychází z rešeršní studie autora,
+        který výstupy kontroloval a za obsah odpovídá.
+      </Typography.Paragraph>
     </Card>
   )
 }
