@@ -162,6 +162,33 @@ def buildCards(obec: dict, kraj: dict, cr: dict) -> list[dict]:
     ]
 
 
+# Obec v jednom pohledu: (id, ukazatel, nadpis, popis, jednotka, slova pro růst / pokles u změn; None = srovnání s krajem)
+GLANCE = [
+    ("births", "birthsChange", "Narozené děti", "změna za poslední 3 roky proti předchozím 3", "%", ("rodí se víc dětí", "rodí se méně dětí")),
+    ("seniors", "seniorsShare", "Senioři 65+", "podíl obyvatel", "%", None),
+    ("migration", "netMigrationRate", "Stěhování", "saldo ročně na 1 000 obyvatel", "‰", ("víc lidí se přistěhuje", "víc lidí se odstěhuje")),
+    ("dwellings", "dwellingsRate", "Výstavba", "nových bytů na 1 000 obyvatel za 5 let", "", None),
+]
+
+
+def glanceVerdict(value, region, words) -> tuple[str, str] | tuple[None, None]:
+    """Směr šipky a krátký výrok: u změn podle znaménka obce, u ostatních ukazatelů proti kraji (bez prahů)."""
+    if value is None or (words is None and region is None):
+        return None, None
+    if words:
+        return ("up", words[0]) if value > 0 else ("down", words[1]) if value < 0 else ("flat", "beze změny")
+    return ("up", "víc než kraj") if value > region else ("down", "méně než kraj") if value < region else ("flat", "stejně jako kraj")
+
+
+def buildGlance(obec: dict, kraj: dict, cr: dict) -> list[dict]:
+    tiles = []
+    for id, key, title, description, unit, words in GLANCE:
+        direction, verdict = glanceVerdict(obec[key], kraj[key], words)
+        tiles.append({"id": id, "title": title, "description": description, "unit": unit, "signed": words is not None,
+                      "municipality": obec[key], "region": kraj[key], "country": cr[key], "direction": direction, "verdict": verdict})
+    return tiles
+
+
 def buildTrend(yearly: pd.DataFrame) -> list[dict]:
     table = yearly[yearly.indicator.isin(["population", "births"])].pivot(index="year", columns="indicator", values="value")
     return [{"year": int(year), "population": int(row.population), "births": int(row.births)}

@@ -57,3 +57,60 @@ body {
   margin: 0 auto;
   padding: 0 16px;
 }
+
+.print-only {
+  display: none;
+}
+
+/* Karta obce k tisku: jen přehled, rady a 4 kroky na jedné stránce A4 */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  .backdrop,
+  header,
+  .ant-layout-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .dashboard {
+    zoom: 0.62;
+    padding-bottom: 0 !important;
+  }
+
+  .glance > .ant-col,
+  .steps > .ant-col {
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+
+  .dashboard section {
+    margin-top: 16px !important;
+  }
+
+  .ant-card {
+    backdrop-filter: none;
+    border: 1px solid #ddd;
+  }
+
+  .on-backdrop > .ant-typography,
+  .ant-typography.on-backdrop {
+    color: #000;
+  }
+
+  .on-backdrop > .ant-typography-secondary {
+    color: #555;
+  }
+}

@@ -1,6 +1,7 @@
 // Vzhled na jednom místě: téma Ant Design, barvy témat (světlý / tmavý režim) a styl grafů.
 import { theme } from 'antd'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 const STORAGE_KEY = 'themeMode'
 
@@ -15,13 +16,25 @@ function savedMode() {
 // Režim podle volby uživatele (uložené v prohlížeči), jinak podle systému
 export function useThemeMode() {
   const [isDark, setDark] = useState(() => (savedMode() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark')
-  const toggle = () => {
+  const toggle = () => setDark((dark) => {
     try {
-      localStorage.setItem(STORAGE_KEY, isDark ? 'light' : 'dark')
+      localStorage.setItem(STORAGE_KEY, dark ? 'light' : 'dark')
     } catch { /* bez úložiště se volba jen nezapamatuje */ }
-    setDark(!isDark)
-  }
-  return { isDark, toggle }
+    return !dark
+  })
+  // Tisk (tlačítko i Ctrl+P) vždy ve světlém režimu
+  const [printing, setPrinting] = useState(false)
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true))
+    const after = () => setPrinting(false)
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
+  return { isDark: isDark && !printing, toggle }
 }
 
 export const ThemeModeContext = createContext({ isDark: false, toggle: () => {} })

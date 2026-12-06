@@ -1,17 +1,19 @@
-import { BulbOutlined, EnvironmentOutlined, LineChartOutlined, LinkOutlined, PieChartOutlined, TableOutlined } from '@ant-design/icons'
-import { Card, Col, Flex, Row, Statistic, Typography } from 'antd'
+import { BulbOutlined, CheckSquareOutlined, DashboardOutlined, EnvironmentOutlined, LineChartOutlined, LinkOutlined, PieChartOutlined, PrinterOutlined, TableOutlined } from '@ant-design/icons'
+import { Button, Card, Col, Flex, Row, Statistic, Typography } from 'antd'
 import { formatNumber } from '../api'
 import { useColors } from '../theme'
 import AdviceCards from './AdviceCards'
 import AgePyramid from './AgePyramid'
+import FourSteps from './FourSteps'
+import Glance from './Glance'
 import IndicatorCard from './IndicatorCard'
 import TrendChart from './TrendChart'
 
 const { Title, Text, Paragraph } = Typography
 
-function Section({ icon: Icon, title, note, children }) {
+function Section({ icon: Icon, title, note, print = true, children }) {
   return (
-    <section className="on-backdrop" style={{ marginTop: 40 }}>
+    <section className={print ? 'on-backdrop' : 'on-backdrop no-print'} style={{ marginTop: 40 }}>
       <Title level={3} style={{ marginBottom: note ? 0 : 16 }}><Icon style={{ marginRight: 10, opacity: 0.6 }} />{title}</Title>
       {note && <Paragraph type="secondary" style={{ marginBottom: 16 }}>{note}</Paragraph>}
       {children}
@@ -20,6 +22,9 @@ function Section({ icon: Icon, title, note, children }) {
 }
 
 const Source = ({ children }) => <Text type="secondary" className="on-backdrop" style={{ display: 'block', fontSize: 12, marginTop: 8 }}>{children}</Text>
+
+// Karta obce k tisku: tiskne se jen přehled, rady a 4 kroky (index.css, @media print), vždy ve světlém režimu (theme.js)
+const PrintButton = () => <Button icon={<PrinterOutlined />} onClick={() => window.print()}>Karta obce k tisku</Button>
 
 // Barevný pruh se jménem obce a třemi hlavními čísly (z karet ukazatelů)
 function MunicipalityBanner({ m }) {
@@ -36,6 +41,7 @@ function MunicipalityBanner({ m }) {
         <Col xs={24} md={10}>
           <Title className="display" level={2} style={{ margin: 0, fontSize: 40 }}>{m.name}</Title>
           <Text type="secondary"><EnvironmentOutlined /> okres {m.district} · {m.regionName}</Text>
+          <div className="no-print" style={{ marginTop: 12 }}><PrintButton /></div>
         </Col>
         {stats.map(([title, value]) => (
           <Col key={title} xs={8} md={Math.floor(14 / 3)}>
@@ -51,20 +57,29 @@ export default function Dashboard({ municipality: m }) {
   const { topic } = useColors()
   const firstYear = m.trend[0]?.year
   return (
-    <div style={{ paddingBottom: 48 }}>
+    <div className="dashboard" style={{ paddingBottom: 48 }}>
+      <div className="print-only">Demografický průvodce starosty · Karta obce</div>
       <MunicipalityBanner m={m} />
+
+      <Section icon={DashboardOutlined} title="Obec v jednom pohledu">
+        <Glance tiles={m.glance} />
+      </Section>
 
       <Section icon={BulbOutlined} title="Co z dat vyplývá">
         <AdviceCards advice={m.advice} />
       </Section>
 
-      <Section icon={TableOutlined} title="Vybrané ukazatele" note="Každý ukazatel srovnává obec s krajem a s celou ČR.">
+      <Section icon={TableOutlined} title="Vybrané ukazatele" print={false} note="Každý ukazatel srovnává obec s krajem a s celou ČR.">
         <Row gutter={[16, 16]}>
           {m.cards.map((card) => <Col key={card.id} xs={24} sm={12} lg={8}><IndicatorCard card={card} /></Col>)}
         </Row>
       </Section>
 
-      <Section icon={LineChartOutlined} title="Vývoj posledních let" note={`Skutečné údaje ${firstYear}–${m.year}, ne předpověď. Předpovědi pro jednotlivé obce jsou málo spolehlivé.`}>
+      <Section icon={CheckSquareOutlined} title="4 kroky pro každou obec" note="Doporučení odborných zdrojů, která platí bez ohledu na čísla vaší obce.">
+        <FourSteps />
+      </Section>
+
+      <Section icon={LineChartOutlined} title="Vývoj posledních let" print={false} note={`Skutečné údaje ${firstYear}–${m.year}, ne předpověď. Předpovědi pro jednotlivé obce jsou málo spolehlivé.`}>
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}>
             <Card variant="borderless" title="Počet obyvatel k 31. 12.">
@@ -83,12 +98,12 @@ export default function Dashboard({ municipality: m }) {
         </Source>
       </Section>
 
-      <Section icon={PieChartOutlined} title="Věková pyramida" note="Stav při Sčítání 2021 (obyvatelé s obvyklým pobytem).">
+      <Section icon={PieChartOutlined} title="Věková pyramida" print={false} note="Stav při Sčítání 2021 (obyvatelé s obvyklým pobytem).">
         <Card variant="borderless" title="Počet obyvatel podle věku a pohlaví"><AgePyramid pyramid={m.pyramid} /></Card>
         <Source>Zdroj: ČSÚ, Sčítání 2021</Source>
       </Section>
 
-      <Section icon={LinkOutlined} title="Kde hledat víc">
+      <Section icon={LinkOutlined} title="Kde hledat víc" print={false}>
         <Card variant="borderless">
           <Flex vertical gap={8}>
             <Text>Podrobnější data za obce najdete v <a href="https://datapaq.cz">DataPAQ</a> – tento web je výběr a výklad, ne náhrada.</Text>
@@ -96,6 +111,9 @@ export default function Dashboard({ municipality: m }) {
           </Flex>
         </Card>
       </Section>
+      <div className="print-only" style={{ marginTop: 16, fontSize: 11 }}>
+        Data: Český statistický úřad (Databáze MOS, Sčítání 2021). Celý průvodce a seznam zdrojů: prcv00.github.io/demograficky-pruvodce
+      </div>
     </div>
   )
 }

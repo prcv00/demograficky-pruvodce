@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 
 from data_updater import COUNTRY, DB_PATH
 from expertRules import evaluateRules
-from indicators import buildCards, buildPyramid, buildTrend, computeIndicators
+from indicators import buildCards, buildGlance, buildPyramid, buildTrend, computeIndicators
 
 app = FastAPI(title="Demografický průvodce starosty")
 
@@ -55,6 +55,7 @@ def getMunicipality(code: str):
         "district": info.district,
         "regionName": info.region_name,
         "year": obec["year"],
+        "glance": buildGlance(obec, kraj, cr),
         "cards": buildCards(obec, kraj, cr),
         "trend": buildTrend(yearly),
         "pyramid": buildPyramid(query("SELECT * FROM census_age WHERE territory_code = ?", (code,))),

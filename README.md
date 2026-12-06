@@ -61,11 +61,11 @@ poznámku a v grafu počtu obyvatel vyznačuje zlom v roce 2021.
 | Soubor | Účel |
 |---|---|
 | `backend/data_updater.py` | stažení a zpracování dat → SQLite (`territory`, `yearly_stat`, `census_age`) |
-| `backend/indicators.py` | výpočet ukazatelů (stejně pro obec, kraj i ČR) a karty pro web |
+| `backend/indicators.py` | výpočet ukazatelů (stejně pro obec, kraj i ČR), přehled „Obec v jednom pohledu“ a karty pro web |
 | `backend/expertRules.py` | 10 pravidel s podmínkami vůči kraji / směru vývoje a citacemi |
 | `backend/main.py` | API: `GET /api/municipalities?q=`, `GET /api/municipality/{kod_obce}` |
 | `backend/export_static.py` | export odpovědí API do JSON pro statický web |
-| `frontend/src/components/` | záhlaví se siluetou obce, vyhledávání, rady, karty ukazatelů, vývoj v čase, pyramida, stránka Zdroje (Ant Design + Recharts) |
+| `frontend/src/components/` | záhlaví a pozadí se siluetou obce, vyhledávání, přehled obce, rady, karty ukazatelů, 4 kroky pro každou obec, vývoj v čase, pyramida, stránka Zdroje; karta obce k tisku na A4 (Ant Design + Recharts) |
 | `frontend/src/theme.js` | vzhled na jednom místě: téma Ant Design (ostré hrany), přepínač světlý / tmavý režim, barvy témat, styl grafů |
 
 ## Rozšiřování

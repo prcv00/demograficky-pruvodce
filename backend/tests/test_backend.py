@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 import data_updater
 from czech import bornSentence, changeSentence, children, num, plural, signed
 from expertRules import evaluateRules
-from indicators import buildCards, computeIndicators
+from indicators import buildCards, buildGlance, computeIndicators, glanceVerdict
 
 
 def makeYearly(population=1000, growth=0, births=(10, 10, 10, 10, 10, 10), net=0, age0to14=(150, 150),
@@ -50,6 +50,19 @@ def testMissingHistoryGivesNone():
     assert buildCards(ind, ind, ind)[0]["comparisons"][0]["municipality"] is None
 
 
+@pytest.mark.parametrize("value, region, words, expected", [
+    (-30, -20, ("víc", "méně"), ("down", "méně")),  # u změn rozhoduje znaménko obce
+    (5, -1, ("víc", "méně"), ("up", "víc")),
+    (0, 3, ("víc", "méně"), ("flat", "beze změny")),
+    (13, 20.8, None, ("down", "méně než kraj")),  # u podílů srovnání s krajem
+    (20, 18, None, ("up", "víc než kraj")),
+    (18, 18, None, ("flat", "stejně jako kraj")),
+    (None, 18, None, (None, None)),
+])
+def testGlanceVerdict(value, region, words, expected):
+    assert glanceVerdict(value, region, words) == expected
+
+
 REGION = computeIndicators(makeYearly(population=100_000, births=(1000,) * 6, net=100, age65=200, dwellings=200))
 
 
@@ -62,6 +75,13 @@ def adviceFor(country=COUNTRY, **kwargs) -> list[dict]:
 
 def adviceIds(**kwargs) -> list[str]:
     return [a["id"] for a in adviceFor(**kwargs)]
+
+
+def testGlanceTiles():
+    tiles = buildGlance(computeIndicators(makeYearly(births=(12, 12, 12, 10, 10, 10), age65=300)), REGION, COUNTRY)
+    assert [t["id"] for t in tiles] == ["births", "seniors", "migration", "dwellings"]
+    assert (tiles[0]["direction"], tiles[0]["verdict"]) == ("down", "rodí se méně dětí")
+    assert (tiles[1]["direction"], tiles[1]["verdict"]) == ("up", "víc než kraj")
 
 
 def testStableMunicipalityGetsNoAdvice():
@@ -217,7 +237,7 @@ def testSearchIgnoresCaseAndDiacritics(client, q):
 def testMunicipalityDetail(client):
     detail = client.get("/api/municipality/111111").json()
     assert detail["regionName"] == "Kraj"
-    assert len(detail["cards"]) == 7 and len(detail["pyramid"]) == 18 and len(detail["trend"]) == 6
+    assert len(detail["glance"]) == 4 and len(detail["cards"]) == 7 and len(detail["pyramid"]) == 18 and len(detail["trend"]) == 6
     assert detail["advice"][0]["id"] == "smallMunicipality"
 
 
